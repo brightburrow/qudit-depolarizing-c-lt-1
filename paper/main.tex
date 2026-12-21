@@ -1,0 +1,335 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.76in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Breaking the c=1 Barrier for Qudit Depolarizing Quantum Capacity via a Lean-Verified Three-Use Witness},
+  pdfauthor={Marc BrightBurrow Labs}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Dd}{\mathcal{D}_q^{(d)}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ketbra}[2]{|#1\rangle\langle #2|}
+\newcommand{\SA}{S_A}
+
+\title{\textbf{Breaking the $c = 1$ Barrier for Qudit Depolarizing Quantum Capacity via a Lean-Verified Three-Use Witness}}
+\author{Marc BrightBurrow Labs\\
+\texttt{support@brightburrow.org}}
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the $d$-dimensional qudit depolarizing channel $\Dd(\sigma) = (1-q)\sigma + \frac{q}{d}I_d$, optimal $1 \to 2$ cloning forces vanishing unassisted quantum capacity $Q(\Dd)=0$ for $q \ge \frac{d}{2(d+1)} = \frac{1}{2} - \frac{1}{2(d+1)}$. On the achievability side, restricting $M$ channel uses to a two-level symmetric subspace converges to a thermal attenuator that becomes antidegradable at the scaled gap $c = 1$ (i.e., $q = \frac{1}{2} - \frac{1}{d}$); Pirinen (Dec.~11, 2026) recently proved unconditionally via coherent information that $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{3}{d}$ for all $d \ge 2$, asymptotic $\limsup_{d\to\infty} d(\frac{1}{2}-q_{\mathrm{th}}(d)) \le 1.29241$, and qutrit $q_{\mathrm{th}}(3) > 0.31500$.
+
+Building on Dave Goel's universal quadratic criterion for positive unassisted quantum capacity (Hexagon preprint \texttt{2612.01781v1}, Dec.~13, 2026), we break the $c = 1$ barrier uniformly in \emph{every} dimension $d \ge 2$ using a single explicit integer-coordinate three-qudit parity-split W-state pair:
+\[
+  \ket{\phi_0} = \frac{7\ket{D_1^3} + 2\ket{D_3^3}}{\sqrt{53}}, \qquad
+  \ket{\phi_1} = \frac{\ket{D_0^3} - \ket{D_2^3}}{\sqrt{2}}
+  \quad\text{in }\operatorname{span}\{\ket{0},\ket{1}\}^{\otimes 3} \subset (\mathbb{C}^d)^{\otimes 3}.
+\]
+We exhibit an exact polynomial-rational matrix $X(d)$ over $\mathbb{Z}[d][\sqrt{3}]$ solving the Sylvester equation $\rho_0 X + X \rho_0 = 2M$ on all leakage sectors $\ell \in \{0,1,2,3\}$ at $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$, yielding a direct violation of Goel's Eq.~(1) and proving $\SA(\mathcal{D}_{q(d)}^{(d)\otimes 3}; \ket{\phi_0},\ket{\phi_1}) - 1 = P(d)/Q(d) > 0$ ($\deg P = 21$, $\deg Q = 22$) for \emph{every} integer $d \ge 2$. Every step—from constructing $\rho_0$ and $M$ out of the single-qudit depolarizing map to verifying all Sylvester equations, trace sums, and all-$d \ge 2$ strict positivity—is kernel-verified in standalone pure Lean~4 (\texttt{v4.33.1}) with zero external dependencies, zero \texttt{sorry}, and zero \texttt{native\_decide}. Conditional on Goel's criterion, this gives $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ for all $d \ge 2$ ($>3.026\times$ tighter than $c = 3$). We also give an exact rational qutrit certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415$, Lean-verified end-to-end), a 60-digit optimized three-use table for $2 \le d \le 1000$ converging to $c_3(\infty) \approx 0.9911314$, an exact universal identity $S_0(t,s) \equiv 1$ in the $d\to\infty$ limit channel, and negative-Hessian evidence that the two-level parity-split W-state is locally optimal against leakage into higher levels.
+\end{abstract}
+
+\noindent\textbf{Status and Dependency Disclosure.}
+All positive quantum capacity conclusions ($Q(\Dd)>0$) in this note are conditional on Dave Goel's universal quadratic criterion~\cite{goel2026quadratic}, which is currently an unrefereed preprint (Dec.~13, 2026). In contrast, Erno Pirinen's thresholds~\cite{pirinen2026qudit} are unconditional (relying on the Lloyd--Shor--Devetak coherent-information theorem). Every algebraic theorem, Sylvester equation, rational identity, and all-$d\ge 2$ inequality downstream of Goel's criterion is proved self-containedly and machine-checked in Lean~4. AI systems assisted in the derivation, computation, Lean~4 formalization, and writing; see the disclosure in Section~\ref{sec:ai}.
+
+\section{Introduction and Context}
+
+For an integer dimension $d \ge 2$ and depolarizing parameter $q \in [0,1]$, the $d$-dimensional depolarizing channel is
+\begin{equation}\label{eq:depol}
+  \Dd(\sigma) = (1 - q)\sigma + \frac{q}{d}\Tr(\sigma)\,I_d.
+\end{equation}
+In the Pauli-error parameterization, the total non-identity error probability is $p = \frac{d^2-1}{d^2}q$ (so $p = \frac{3}{4}q$ for qubits and $p = \frac{8}{9}q$ for qutrits). The exact zero-capacity threshold $q_{\mathrm{th}}(d) := \sup\{q : Q(\Dd) > 0\}$ remains open in every dimension $d \ge 2$. Optimal $1 \to 2$ cloning renders $\Dd$ antidegradable~\cite{bruss1998cloning,werner1998cloning,roofeh2024antideg} for
+\[
+  q \ge q_{\mathrm{NC}}(d) = \frac{d}{2(d+1)} = \frac{1}{2} - \frac{1}{2d} + \frac{1}{2d^2} - \cdots,
+\]
+so $d(\frac{1}{2} - q_{\mathrm{th}}(d)) \ge \frac{d}{2(d+1)} \to \frac{1}{2}$.
+
+For finite $d$, prior coherent-information lower bounds include Hamada's $7$-use qutrit bound $q_{\mathrm{th}}(3) \gtrsim 0.28766$~\cite{hamada2005qutrit} (above hashing $q_h(3)\approx 0.28709$), Ganesan's single-letter rank-2 subspace threshold $p_2(d)$~\cite{ganesan2026rank2} ($p_2(3) \in [0.2910672360, 0.2910672361]$ with asymptotic gap $\frac{3\log_2 d}{8d} + O(d^{-1})$), and Pirinen's unconditional Dec.~11, 2026 bounds~\cite{pirinen2026qudit}: $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{3}{d}$ for all $d \ge 2$, asymptotic $\limsup_{d\to\infty} d(\frac{1}{2}-q_{\mathrm{th}}(d)) \le 1.29241$, and a two-laboratory interval-certified qutrit bound $q_{\mathrm{th}}(3) > 0.31500$. Crucially, restricting $M$ uses of $\Dd$ to a two-level symmetric subspace $\operatorname{Sym}^M(\mathbb{C}^2) \subset (\mathbb{C}^d)^{\otimes M}$ produces the thermal attenuator $\mathcal{E}_{1-q,\,1/(d(1-q))}$ as $M\to\infty$~\cite{pirinen2026qudit,ahmed2026choir}, which becomes antidegradable when $1 - q = \frac{1}{2} + \frac{1}{d}$, i.e., at the ``bosonic-limit antidegradability ceiling'' $c = 1$ ($q = \frac{1}{2} - \frac{1}{d}$).
+
+On Dec.~13, 2026, Goel~\cite{goel2026quadratic} introduced a universal quadratic criterion for $Q(\mathcal{N}) = 0$ applicable to \emph{every} finite-dimensional channel $\mathcal{N}$. Writing $\mathcal{T} = \mathcal{N}^{\otimes k}$ and $\Phi = \mathcal{T}^*$ for its unital Heisenberg adjoint:
+\begin{theorem}[Goel~\cite{goel2026quadratic}, Section~2, Eqs.~(1)--(2)]\label{thm:goel}
+Let $\mathcal{N}$ be a quantum channel between finite-dimensional systems. Then $Q(\mathcal{N}) = 0$ if and only if for every positive integer $k$ and every complex output matrix $Z$,
+\begin{equation}\label{eq:goel1}
+  2\,\Phi(Z)\Phi(Z)^\dagger \le \Phi(ZZ^\dagger + Z^\dagger Z).
+\end{equation}
+Equivalently, $Q(\mathcal{N}) > 0$ if and only if on some finite block $k$ there exist orthonormal pure states $\ket{\phi_0}, \ket{\phi_1}$ such that, setting $\rho_0 = \mathcal{T}(\ketbra{\phi_0}{\phi_0}) = \sum_u p_u \ketbra{u}{u}$ and $M = \mathcal{T}(\ketbra{\phi_0}{\phi_1})$,
+\begin{equation}\label{eq:goel2}
+  \SA(\mathcal{T}; \ket{\phi_0}, \ket{\phi_1}) := 2R(\phi_0, \phi_1)
+  = \sum_{p_u + p_v > 0} \frac{2\,|M_{uv}|^2}{p_u + p_v} > 1.
+\end{equation}
+\end{theorem}
+Goel applied Theorem~\ref{thm:goel} to qubits ($d=2$), surpassing the one-use threshold $p_0 = \frac{3}{4}(1 - 1/\sqrt{2}) \approx 0.2196699141$~\cite{yu2026depol} with a three-qubit witness certifying $Q(\mathcal{D}_p^{(2)}) > 0$ for all $p \le 11069611/50000000 = 0.22139222$. Goel did not treat qudits ($d \ge 3$).
+
+\paragraph{Summary of contributions.}
+Table~\ref{tab:comparison} summarizes our results alongside prior bounds. Conditional on Theorem~\ref{thm:goel}:
+\begin{enumerate}
+  \item \textbf{All-$d \ge 2$ barrier breaking (Theorem~\ref{thm:all-d}):} A single integer-coordinate 3-qudit witness certifies $\SA > 1$ at $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$ ($c = 0.99115 < 1$) for \emph{every} integer $d \ge 2$, proved end-to-end inside pure Lean~4 (\texttt{QuditDepolFull.lean}).
+  \item \textbf{Exact 1-use baseline and universal $S_0 \equiv 1$ identity (Propositions~\ref{prop:1use}--\ref{prop:dinf}):} Exact formula for $q_1(d)$ (hitting $c = 1$), exact $d \to \infty$ qubit-plus-erasure limit channel $\mathcal{E}_{c,\epsilon}$, and exact identity $S_0(t,s) \equiv 1$ for all finite $(t,s)\in\mathbb{R}^2$ in the 3-qudit parity-split W-state family, with exact rational threshold $c^* = \frac{24302692180399}{24519780413688} \approx 0.9911464 < 1$.
+  \item \textbf{Finite-$d$ records and qutrit Lean certificate (Section~\ref{sec:finite-d}):} End-to-end Lean~4 qutrit certificate at $q = 3341717/10000000 = 0.3341717$ (\texttt{QuditDepolQutrit.lean}), exact rational certificates for $d=4,5$, and 60-digit optimized thresholds $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.9911314$.
+  \item \textbf{Stability and broader searches (Section~\ref{sec:searches}):} Tests of higher block lengths ($k = 4\text{--}7$ on an NVIDIA L4 GPU) and genuinely non-qubit-embedded qudit encodings ($m=3$ symmetric, $Z_3$ charge-split, $\mathrm{GHZ}_d$, isotropic $\ket{\Phi^+}$, antisymmetric $\ket{A_3}$, and forced rank-3 marginals), plus negative-Hessian stability against level-$\ket{2}$ leakage.
+  \item \textbf{Discrete core of Goel's PPT obstruction:} For completeness, \texttt{QuditDepolCore.lean} includes a pure-Lean formalization of the discrete AM--HM finite-sum step behind Goel's two-line PPT obstruction~\cite[Section~5]{goel2026quadratic}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of qudit depolarizing quantum capacity threshold bounds. Bounds using Theorem~\ref{thm:goel} are conditional on~\cite{goel2026quadratic}; all others are unconditional.}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Result / Method & All-$d \ge 2$ gap $c$ & Asymptotic $c(\infty)$ & Qutrit $q_{\mathrm{th}}(3)$ \\
+\midrule
+No-cloning upper bound~\cite{bruss1998cloning,werner1998cloning} & $d/(2(d+1))$ & $0.50000$ (upper) & $\le 0.37500$ \\
+Hamada ($M=7$, $I_c$)~\cite{hamada2005qutrit} & --- & --- & $\gtrsim 0.28766$ \\
+Ganesan (rank-2, $M=1$)~\cite{ganesan2026rank2} & $\frac{3\log_2 d}{8} + O(1)$ & $\infty$ & $\approx 0.29107$ \\
+Pirinen (all-$d$ $I_c$, Dec 11, 2026)~\cite{pirinen2026qudit} & $3.00000$ & $1.29241$ (ceiling $1$) & $0.31500$ \\
+1-use quadratic $q_1(d)$ (Prop.~\ref{prop:1use}) & $1.00000$ & $1.00000$ & $1/3 \approx 0.33333$ \\
+\textbf{This work, fixed $(2/7,-1)$ (Lean~4)} & $\mathbf{0.99115}$ & $\mathbf{0.9911464}$ ($c^*$) & $0.3341717$ ($q_3(3)$) \\
+\textbf{This work, optimized 3-use $q_3(d)$} & --- & $\mathbf{0.9911314}$ & $\mathbf{0.33417179}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Direct Sylvester Violation Criterion and One-Use Baseline}
+
+We first record an elementary lemma turning any exact rational solution of the Sylvester equation into a \emph{direct} violation of Goel's operator inequality~\eqref{eq:goel1}, bypassing spectral decomposition entirely in our Lean~4 verification.
+
+\begin{lemma}[Direct Sylvester Violation of Eq.~\eqref{eq:goel1}]\label{lem:sylvester}
+Let $\mathcal{T}$ be a finite-dimensional CPTP map with unital adjoint $\Phi = \mathcal{T}^*$, let $\ket{\phi_0}, \ket{\phi_1}$ be orthonormal pure states, and write $\rho_0 = \mathcal{T}(\ketbra{\phi_0}{\phi_0})$ and $M = \mathcal{T}(\ketbra{\phi_0}{\phi_1})$. Suppose $X$ is any matrix solving $\rho_0 X + X \rho_0 = 2M$, and set $S := \Tr(M^\dagger X)$. If $S$ is real and $S > 1$, then $Z = X$ strictly violates~\eqref{eq:goel1}:
+\[
+  \bra{\phi_0}\!\bigl(2\Phi(X)\Phi(X)^\dagger - \Phi(XX^\dagger + X^\dagger X)\bigr)\!\ket{\phi_0}
+  \ge 2S(S - 1) > 0.
+\]
+Moreover, when $\rho_0 \succ 0$, $X = \Omega_{\rho_0}^{-1}(M)$ is unique and $S = \SA(\mathcal{T}; \ket{\phi_0}, \ket{\phi_1})$.
+\end{lemma}
+\begin{proof}
+By cyclicity of trace,
+\[
+  \bra{\phi_0}\Phi(XX^\dagger + X^\dagger X)\ket{\phi_0}
+  = \Tr\!\bigl(\rho_0(XX^\dagger + X^\dagger X)\bigr)
+  = \Tr\!\bigl(X^\dagger(\rho_0 X + X \rho_0)\bigr)
+  = 2\Tr(X^\dagger M) = 2\overline{S} = 2S.
+\]
+For the left-hand side, $\ketbra{\phi_1}{\phi_1} \le I$ and Hermiticity preservation of $\mathcal{T}$ give
+\[
+  \bra{\phi_0}2\Phi(X)\Phi(X)^\dagger\ket{\phi_0}
+  \ge 2\bigl|\bra{\phi_0}\Phi(X)\ket{\phi_1}\bigr|^2
+  = 2\bigl|\Tr(\mathcal{T}(\ketbra{\phi_1}{\phi_0})X)\bigr|^2
+  = 2\bigl|\Tr(M^\dagger X)\bigr|^2 = 2S^2.
+\]
+Subtracting yields $2S^2 - 2S = 2S(S-1) > 0$. In an eigenbasis of $\rho_0 = \sum_u p_u \ketbra{u}{u}$, $\rho_0 X + X \rho_0 = 2M$ reads $(p_u + p_v)X_{uv} = 2M_{uv}$, which has a unique solution when $\rho_0 \succ 0$ and gives $\Tr(M^\dagger X) = \sum_{u,v} \frac{2|M_{uv}|^2}{p_u+p_v} = \SA$.
+\end{proof}
+
+\begin{proposition}[Exact One-Use Qudit Threshold]\label{prop:1use}
+For every integer $d \ge 2$ and orthogonal states $\ket{0},\ket{1}\in\mathbb{C}^d$,
+\[
+  \SA(\Dd; \ket{0},\ket{1}) = \frac{2(1-q)^2}{1 - q(1 - 2/d)}.
+\]
+Thus $\SA(\Dd; \ket{0},\ket{1}) > 1$ if and only if
+\[
+  q < q_1(d) := \frac{3 + 2/d - \sqrt{1 + 12/d + 4/d^2}}{4}
+  = \frac{1}{2} - \frac{1}{d} + \frac{4}{d^2} - \frac{24}{d^3} + O(d^{-4}).
+\]
+At $q = \frac{1}{2} - \frac{1}{d}$, one has $\SA(\Dd; \ket{0},\ket{1}) - 1 = \frac{8}{d^2 + 4d - 4} > 0$ for all $d \ge 2$. In particular, $q_1(2) = 1 - 1/\sqrt{2} \approx 0.29289322$ ($p_0 \approx 0.21966991$) and $q_1(3) = \frac{1}{3}$ exactly.
+\end{proposition}
+\begin{proof}
+We have $\rho_0 = (1 - q + q/d)\ketbra{0}{0} + (q/d)\sum_{x\ge 1}\ketbra{x}{x}$ and $M = (1-q)\ketbra{0}{1}$, so the sole nonzero term in~\eqref{eq:goel2} has denominator $p_0 + p_1 = 1 - q + 2q/d = 1 - q(1-2/d)$. Clearing denominators gives $2d q^2 - (3d+2)q + d > 0$, whose smaller root is $q_1(d)$. All polynomial identities are verified in \texttt{QuditDepolCore.lean} (theorems \texttt{one\_use\_exact\_diff}, \texttt{one\_use\_beats\_half\_}\allowbreak\texttt{minus\_one\_over\_d}, \texttt{one\_use\_quadratic\_equiv}, and \texttt{one\_use\_qutrit\_exact}).
+\end{proof}
+
+\section{The $d \to \infty$ Limit Channel and All-$d$ Breakthrough}
+
+\subsection{Block Decomposition and Exact $d \to \infty$ Limit}
+
+Restrict inputs of $\mathcal{D}_q^{(d)\otimes 3}$ to the two-level subspace $\operatorname{span}\{\ket{0},\ket{1}\}^{\otimes 3} \subset (\mathbb{C}^d)^{\otimes 3}$, and consider the parity-split symmetric W-state family
+\begin{equation}\label{eq:witness-family}
+  \ket{\phi_0(t)} = \frac{\ket{D_1^3} + t\ket{D_3^3}}{\sqrt{1+t^2}}, \qquad
+  \ket{\phi_1(s)} = \frac{\ket{D_0^3} + s\ket{D_2^3}}{\sqrt{1+s^2}}, \qquad t, s \in \mathbb{R},
+\end{equation}
+where $\ket{D_0^3} = \ket{000}$, $\ket{D_1^3} = (\ket{100}+\ket{010}+\ket{001})/\sqrt{3}$, $\ket{D_2^3} = (\ket{110}+\ket{101}+\ket{011})/\sqrt{3}$, and $\ket{D_3^3} = \ket{111}$. Setting
+\[
+  a = 1 - q + \frac{q}{d}, \qquad b = \frac{q}{d}, \qquad g = 1 - q,
+\]
+the single-qudit channel maps $\ketbra{i}{i} \mapsto a\ketbra{i}{i} + b\ketbra{1-i}{1-i} + b\sum_{x=2}^{d-1}\ketbra{x}{x}$ and $\ketbra{i}{j} \mapsto g\ketbra{i}{j}$ ($i\neq j$). Consequently, for any subset of leaked positions $L \subseteq \{1,2,3\}$ of size $\ell = |L|$ and any fixed leakage tuple $y \in \{2,\dots,d-1\}^\ell$, the subspace $\mathcal{H}_{L,y}$ (of dimension $2^{3-\ell}$) with coordinates in $\{0,1\}$ outside $L$ and equal to $y$ on $L$ is invariant under both $\rho_0$ and $M$. The subspaces $\{\mathcal{H}_{L,y}\}$ are pairwise orthogonal and span $(\mathbb{C}^d)^{\otimes 3}$; by permutation symmetry of $\ket{\phi_0},\ket{\phi_1}$ and $S_{d-2}$-invariance of $\Dd$, all $\binom{3}{\ell}(d-2)^\ell$ blocks with $|L| = \ell$ are unitarily identical. Writing $(\rho_\ell, M_\ell)$ for the canonical block with $L = \{4-\ell,\dots,3\}$ and $y = (2,\dots,2)$,
+\begin{equation}\label{eq:sector-sum}
+  \SA\bigl(\mathcal{D}_q^{(d)\otimes 3}; \ket{\phi_0}, \ket{\phi_1}\bigr)
+  = \sum_{\ell=0}^{2} \binom{3}{\ell}(d-2)^\ell \Tr(M_\ell^T X_\ell),
+\end{equation}
+where $\rho_\ell X_\ell + X_\ell \rho_\ell = 2M_\ell$ (and $M_3 = 0$ identically since $\ket{\phi_0}\perp\ket{\phi_1}$). Because $\rho_\ell$ preserves Hamming-weight parity and decomposes under $S_{3-\ell}$ into blocks of size at most $2 \times 2$, every $X_\ell$—and hence $\SA$ itself—is a \emph{pure rational function} of $(d, q, t, s)$ with zero square roots.
+
+At $q = \frac{1}{2} - c\epsilon$ ($\epsilon = 1/d$), grouping the $d-2$ leakage states into a single flag $\ket{*}$ reduces $\Dd$ on $\operatorname{span}\{\ket{0},\ket{1}\}$ to the exact limit channel
+\[
+  \mathcal{E}_{c,\epsilon}(\sigma)
+  = \left(\tfrac{1}{2} + c\epsilon\right)\sigma
+  + \frac{\epsilon}{2}\Tr(\sigma)I_2
+  + \left(\tfrac{1}{2} - (c+1)\epsilon\right)\Tr(\sigma)\ketbra{*}{*}.
+\]
+
+\begin{proposition}[Universal $S_0 \equiv 1$ Identity and Exact Rational $c^*$]\label{prop:dinf}
+For the family~\eqref{eq:witness-family} along $q = \frac{1}{2} - c\epsilon$ ($\epsilon = 1/d$), the leading $\epsilon \to 0$ limit $\SA = S_0(t,s) + \epsilon S_1(c;t,s) + O(\epsilon^2)$ receives sector weights $s_0(\ell) = \lim_{\epsilon\to 0}\binom{3}{\ell}\epsilon^{-\ell}\Tr(M_\ell^T X_\ell)$ given by
+\[
+  s_0(1) = \frac{2\bigl(4s^2 + 3(st+1)^2\bigr)}{9(s^2+1)(t^2+1)}, \qquad
+  s_0(2) = \frac{2\bigl(6s^2t^2 + 5s^2 - 6st + 9t^2 + 6\bigr)}{9(s^2+1)(t^2+1)}, \qquad
+  s_0(3) = 2,
+\]
+with $s_0(0) = O(\epsilon^3)$, so that $S_0(t,s) = \frac{1}{2}(s_0(1) + s_0(2)) \equiv 1$ identically for all finite $(t,s)\in\mathbb{R}^2$ (with a discontinuity at $t = \infty$, where $S_0 = 0$).
+
+At the rational point $(t, s) = (2/7, -1)$, one has $s_0(1) = \frac{271}{477}$, $s_0(2) = \frac{683}{477}$, $S_0 = 1$, and
+\[
+  S_1(c) = \frac{683}{318}\,c - \frac{24302692180399}{11416237440048}
+         = \frac{683}{318}\,(c - c^*), \qquad
+  c^* := \frac{24302692180399}{24519780413688} \approx 0.991146403857360 < 1.
+\]
+\end{proposition}
+\begin{proof}
+The universal identity reduces to
+\[
+  \bigl[4s^2 + 3(st+1)^2\bigr] + \bigl[6s^2t^2 + 5s^2 - 6st + 9t^2 + 6\bigr] = 9(s^2+1)(t^2+1),
+\]
+proved for all integers (and hence all rationals by homogenization) in \texttt{QuditDepolCore.lean} (theorem \texttt{S0\_universal\_identity}). The exact rational values for $(t,s)=(2/7,-1)$ and the strict inequalities $c^* < 19823/20000 < 124/125 < 1$ and $S_1(19823/20000) > 0$ are proved by kernel reduction via \texttt{witness\_2\_7\_*}.
+\end{proof}
+
+\subsection{Main Theorem: Breaking $c = 1$ for Every Integer $d \ge 2$}
+
+\begin{theorem}[Uniform All-$d \ge 2$ Witness at $c = 0.99115$]\label{thm:all-d}
+Let
+\[
+  \ket{\phi_0} = \frac{7\ket{D_1^3} + 2\ket{D_3^3}}{\sqrt{53}}, \qquad
+  \ket{\phi_1} = \frac{\ket{D_0^3} - \ket{D_2^3}}{\sqrt{2}}, \qquad
+  q(d) = \frac{1}{2} - \frac{19823}{20000\,d}.
+\]
+For every integer $d \ge 2$:
+\begin{enumerate}
+  \item There exists an explicit block-diagonal matrix $X(d) = \bigoplus_{L,y} N_{X,|L|}(d)/D_{X,|L|}(d)$ with polynomial entries over $\mathbb{Q}(d)[\sqrt{3}]$ ($\deg D_{X,0} = 14$, $\deg D_{X,1} = 8$, $\deg D_{X,2} = 2$, and $X_3 = 0$), satisfying $D_{X,\ell}(d) > 0$ and $\rho_\ell(d) N_{X,\ell}(d) + N_{X,\ell}(d)\rho_\ell(d) = 2 D_{X,\ell}(d) M_\ell(d)$ identically on all leakage sectors $\ell \in \{0,1,2,3\}$.
+  \item The resulting score satisfies $\SA(\mathcal{D}_{q(d)}^{(d)\otimes 3}; \ket{\phi_0},\ket{\phi_1}) - 1 = P(d)/Q(d)$ identically, where $\deg P = 21$ and $\deg Q = 22$ (maximum integer coefficient length: 80 digits).
+  \item Upon shifting $d = u + 2$, all $22$ coefficients of $P(u+2)$, all $23$ coefficients of $Q(u+2)$, and all coefficients of each $D_{X,\ell}(u+2)$ are strictly positive integers. Hence $P(d) > 0$, $Q(d) > 0$, and $\SA(\mathcal{D}_{q(d)}^{(d)\otimes 3}; \ket{\phi_0},\ket{\phi_1}) > 1$ for \emph{every} integer $d \ge 2$.
+\end{enumerate}
+Consequently, conditional on Theorem~\ref{thm:goel},
+\[
+  Q\!\left(\mathcal{D}_{\frac{1}{2} - \frac{19823}{20000\,d}}^{(d)}\right) > 0
+  \quad\text{and}\quad
+  q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}
+  \qquad \forall\, d \in \mathbb{Z},\; d \ge 2.
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:sylvester} and the orthogonal leakage decomposition~\eqref{eq:sector-sum}, it suffices to check the polynomial identities $\rho_\ell N_{X,\ell} + N_{X,\ell}\rho_\ell = 2 D_{X,\ell} M_\ell$ ($\ell = 0,1,2$), $M_3 = 0$, the exact cross-multiplied trace identity equating $\sum_{\ell=0}^2 \binom{3}{\ell}(d-2)^\ell \Tr(M_\ell^T N_{X,\ell})/D_{X,\ell}$ (after normalization by $3(1+s^2)S_{\mathrm{den}}^3\cdot 49 = 6\cdot 49\cdot (40000 d^2)^3$) to $1 + P(d)/Q(d)$, and positivity of the shifted polynomials $D_{X,\ell}(u+2)$, $P(u+2)$, $Q(u+2)$ for $u = d - 2 \ge 0$. Note that for all $d \ge 2$, $0 < q(d) < \frac{1}{2}$, so $\Dd$ is strictly depolarizing and $\rho_0(d) \succ 0$. Every single check—including constructing $\rho_\ell$ and $M_\ell$ directly from the single-qudit map~\eqref{eq:depol} summed over all $8\times 8$ bitstring pairs on $\{0,1\}^3$—is kernel-verified in \texttt{QuditDepolFull.lean} (\texttt{end\_to\_end\_SA\_gt\_one\_all\_d}).
+\end{proof}
+
+\begin{remark}
+Because $3 / 0.99115 = 60000/19823 > 3.026$, Theorem~\ref{thm:all-d} tightens Pirinen's all-$d$ constant $c = 3$ by more than a factor of $3.026$ and simultaneously improves upon Pirinen's asymptotic constant $1.29241$ and the bosonic-limit ceiling $c = 1$ (note again that~\cite{pirinen2026qudit} is unconditional whereas Theorem~\ref{thm:all-d} relies on Theorem~\ref{thm:goel}). Note also that for the single fixed pair $(t,s) = (2/7,-1)$, $P(u+2)$ and $Q(u+2)$ are already strictly positive down to $d = 2$ with zero finite case splits! The witness $(2/7,-1)$ crosses above $q_1(d)$ between $d=10$ ($\SA(q_1(10)) \approx 0.99970$) and $d=20$ ($\SA(q_1(20)) \approx 1.00020$), while optimizing $(t,s)$ beats $q_1(d)$ at every tested $d \ge 2$ below.
+\end{remark}
+
+\section{Finite-$d$ Records and Optimized Thresholds}\label{sec:finite-d}
+
+Figure~\ref{fig:bounds} plots $q_{\mathrm{th}}(d)$ and the rescaled constant $c(d) = d(\frac{1}{2} - q(d))$ across $2 \le d \le 50000$, and Table~\ref{tab:q3} gives 60-digit \texttt{mpmath} optimized values for $q_3(d)$ in the family~\eqref{eq:witness-family}. Notably, $t^*(d)$ changes sign between qubits ($t^*(2) \approx -0.05565$) and qutrits ($t^*(3) \approx +0.14328$), rising monotonically to $t^*(\infty) \approx +0.2866665$ while $s^*(\infty) \approx -0.9808270$, achieving the optimal 3-use asymptotic constant
+\[
+  c_3(\infty) \approx 0.991131351004111 < 1.
+\]
+At $d = 2$, our threshold reproduces Goel's reported $p_3 = 0.22139222157712458$ to $+6.17\times 10^{-19}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/qudit_depol_bounds.png}
+\caption{Left: qudit depolarizing capacity thresholds $q$ versus dimension $d$ (log scale), comparing Pirinen~\cite{pirinen2026qudit}, the exact 1-use threshold $q_1(d)$, our Lean-verified fixed witness $\frac{1}{2} - \frac{0.99115}{d}$, the optimized 3-use parity-split W-state $q_3(d)$, and the no-cloning upper bound $\frac{d}{2(d+1)}$. Right: rescaled gap $c(d) = d(\frac{1}{2}-q(d))$ (lower is stronger); inset zooms into $200 \le d \le 50000$, showing $c_3(d)$ crossing well below the $c = 1$ ceiling toward $c_3(\infty) \approx 0.991131$.}
+\label{fig:bounds}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{60-digit optimized 3-qudit parity-split W-state thresholds $q_3(d)$ and Pauli thresholds $p_3(d) = \frac{d^2-1}{d^2}q_3(d)$ versus the 1-use baseline $q_1(d)$.}
+\label{tab:q3}
+\footnotesize
+\begin{tabular}{@{}rccccrr@{}}
+\toprule
+$d$ & $q_1(d)$ & $q_3(d)$ & $p_3(d)$ & $c_3(d)$ & $t^*$ & $s^*$ \\
+\midrule
+2    & 0.292893218813 & 0.295189628769499 & 0.221392221577125 & 0.40962074 & $-0.0556544$ & $24.84890$ \\
+3    & 0.333333333333 & 0.334171791176735 & 0.297041592157098 & 0.49748463 & $+0.1432836$ & $-3.86563$ \\
+4    & 0.359611796798 & 0.359891323848934 & 0.337398116108376 & 0.56043470 & $+0.1814964$ & $-2.32905$ \\
+5    & 0.378300943397 & 0.378381619768354 & 0.363246354977619 & 0.60809190 & $+0.2028612$ & $-1.84126$ \\
+6    & 0.392374781489 & 0.392389555800761 & 0.381489845917406 & 0.64566267 & $+0.2166461$ & $-1.61028$ \\
+8    & 0.412304735160 & 0.412310139091738 & 0.405867793168430 & 0.70151889 & $+0.2336031$ & $-1.39061$ \\
+10   & 0.425834261323 & 0.425866935873262 & 0.421608266514529 & 0.74133064 & $+0.2437589$ & $-1.28529$ \\
+20   & 0.457785561489 & 0.457899590403355 & 0.456754841427347 & 0.84200819 & $+0.2644644$ & $-1.11543$ \\
+50   & 0.481432234456 & 0.481537532513967 & 0.481344917500961 & 0.92312337 & $+0.2775009$ & $-1.03170$ \\
+100  & 0.490377627552 & 0.490446041497780 & 0.490396996893631 & 0.95539585 & $+0.2820253$ & $-1.00587$ \\
+1000 & 0.499003976175 & 0.499012617686679 & 0.499012118674062 & 0.98738231 & $+0.2862010$ & $-0.98330$ \\
+$\infty$ & $1/2 - 1/d$ & $1/2 - c_3(\infty)/d$ & --- & $0.99113135$ & $+0.2866665$ & $-0.98083$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact rational finite-$d$ certificates.}
+In exact arithmetic over $\mathbb{Q}(\sqrt{3})$, we certify:
+\begin{itemize}
+  \item \textbf{Qutrit ($d=3$, Lean~4 verified in \texttt{QuditDepolQutrit.lean}):} $q = 3341717/10^7 = 0.3341717$ ($p = 3341717/11250000 \approx 0.2970415111$) with $(t,s) = (1/7, -31/8)$ achieves $\SA - 1 \approx +2.064\times 10^{-7} > 0$, strictly beating $q_1(3) = 1/3$ and Pirinen's $0.31500$.
+  \item \textbf{Ququart ($d=4$, Python \texttt{Fraction}):} $q = 359891/1000000$, $(t,s) = (2/11, -7/3)$ gives $\SA - 1 \approx +7.486\times 10^{-7} > 0$.
+  \item \textbf{Ququint ($d=5$, Python \texttt{Fraction}):} $q = 378381/1000000$, $(t,s) = (1/5, -11/6)$ gives $\SA - 1 \approx +1.744\times 10^{-8} > 0$.
+\end{itemize}
+
+\section{Higher-$k$, Non-Qubit-Embedded Searches, and Stability}\label{sec:searches}
+
+We searched extensively (locally and on an NVIDIA~L4 GPU) to determine whether larger block lengths or genuinely $d$-level encodings improve upon $c_3(\infty) \approx 0.991131$ or Goel's qubit threshold $p_3$:
+
+\begin{itemize}
+  \item \textbf{Qubit ($d=2$) at $p_{\mathrm{ref}} = 0.22139222157712458$:} Symmetric $\operatorname{Sym}^k(\mathbb{C}^2)$ sweeps ($k = 3\text{--}14$) fell from $1.000000$ ($k=3$) to $0.994355$ ($k=10$); full $\mathbb{C}^{32}$ ($k=5$, 57 L-BFGS starts with exact \texttt{eigsh}) converged to the embedded $\ket{\mathrm{rot}_c}\otimes\ket{\psi_2}$ manifold ($1.000000000000$, zero hits $> 1 + 10^{-9}$). GPU runs hit $0.999651$ ($k=5$), $0.998593$ ($k=6$), and $0.971241$ ($k=7$). \emph{Caveat:} the GPU block-power iteration used $n_{\mathrm{pow}}=30, n_{\mathrm{sub}}=4$, under-converging $k=3$ by $4.2\times 10^{-4}$, so narrower ridges at $k=6,7$ are not strictly excluded.
+  \item \textbf{Limit channel $\mathcal{E}_{c,\epsilon}^{\otimes k}$ ($d \to \infty$):} Unconstrained complex $\mathbb{C}^8$ ($k=3$, $B=128$) converged to $c = 0.991130$ at $\epsilon = 10^{-6}$, matching $c_3(\infty) \approx 0.9911314$. Higher blocks did not beat $k=3$: $k=4$ full real gave $1.00156$ (even-parity ansatz: $0.99809 < 1$); $k=5$ $\operatorname{Sym}^5$/full real gave $1.01821$/$1.00160$; $k=6$ $\operatorname{Sym}^6$ gave $1.02811$; odd--even $\operatorname{Sym}^k$ sweeps gave $c_5 = 1.02824$, $c_7 = 0.99999$ ($\ket{D_7},\ket{D_6}$), and $c_9 = 1.03438$. Stabilizer codes $[[5,1,3]]$ and $[[7,1,3]]$ gave $S_0 = 1, c = 1.5$.
+  \item \textbf{Non-qubit-embedded qudit tests:} For $k=2$, isotropic $\ket{\Phi^+}$ versus phase-twisted states gave $\SA(q_1(d)) \to 0.5$, and two-level Bell states tied $q_1(d)$. For $k=3$, $\mathrm{GHZ}_d$ phase pairs gave $0.973$ ($d=3$), $0.946$ ($d=4$); totally antisymmetric $\ket{A_3}$ vs $\ket{S_{012}}$ gave $0.797$ ($d=3$), $0.820$ ($d=4$); cyclic $\ket{012}+\ket{120}+\ket{201}$ vs $\ket{021}+\ket{210}+\ket{102}$ gave $c \approx 1.417$. Generalized $m=3$ symmetric and $\mathbb{Z}_3$ charge-split optimizations at $d \to \infty$ collapsed spontaneously back to rotated two-level parity-split W-states; forced rank-3 single-site marginals ($\lambda_{\min}(\rho_1) \ge 0.05$) at $d=3$ peaked at $0.999657 < 1$.
+  \item \textbf{Negative-Hessian stability into level $\ket{2}$:} At both $d = 3$ and $d \to \infty$, every single computational-basis perturbation containing $\ket{2}$ strictly decreased $\SA$ (at $d=3$: $\max|\nabla| \le 5.6\times 10^{-12}$, $\max H = -0.1382$ for $\ket{\phi_0}$ and $-0.1530$ for $\ket{\phi_1}$; at $d\to\infty$: $\max \Delta S = -2.38\times 10^{-6}$ and $-1.25\times 10^{-4}$ for amplitude $0.05$).
+\end{itemize}
+
+\noindent\textbf{Open problems.} Two natural targets remain open: (i) proving analytically that the optimized $q_3(d)$ strictly beats $q_1(d)$ for every integer $d \ge 2$ (e.g., via an explicit rational curve $(t(d), s(d))$), and (ii) determining whether any higher-$k$ or genuinely $d$-level encoding can push $c(\infty)$ significantly below $0.991131$ toward the no-cloning floor $0.5$.
+
+\section{Lean 4 Verification and Reproducibility}
+
+All four standalone Lean~4 files compile cleanly under \texttt{leanprover/lean4:v4.33.1} with zero external libraries (no Mathlib), zero \texttt{sorry}, and zero \texttt{native\_decide}:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+File & Main Verified Theorems & Axioms (\texttt{\#print axioms}) \\
+\midrule
+\texttt{QuditDepolFull.lean} & \texttt{end\_to\_end\_SA\_gt\_one\_all\_d} (Thm.~\ref{thm:all-d}) & \texttt{[propext, Quot.sound]} \\
+\texttt{QuditDepolFull.lean} & \texttt{build\_rho0..2\_eq}, \texttt{sylvester0..2\_ok}, \texttt{total\_SA\_eq\_PQ} & \texttt{[propext]} \\
+\texttt{QuditDepolQutrit.lean} & \texttt{qutrit\_params\_valid}, \texttt{qutrit\_beats\_q1} ($d=3$) & none \\
+\texttt{QuditDepolQutrit.lean} & \texttt{build\_rho0..2\_eq}, \texttt{sylvester0..2\_ok}, \texttt{M3\_is\_zero} & \texttt{[propext]} \\
+\texttt{QuditDepolCore.lean} & \texttt{one\_use\_*}, \texttt{S0\_universal\_identity}, \texttt{ppt\_obstruction} & \texttt{[propext, Quot.sound]} \\
+\texttt{QuditDepolCore.lean} & \texttt{witness\_2\_7\_cstar\_lt\_99115}, \texttt{witness\_2\_7\_S1\_99115\_pos} & none \\
+\texttt{QuditDepolAllD.lean} & \texttt{all\_d\_witness\_c99115} (standalone $(P,Q)$ check) & \texttt{[propext, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Independent cross-checks.} The exact polynomial $P(d)/Q(d)$ matches full brute-force $d^3\times d^3$ matrix evaluation (\texttt{hunt\_SA.py}) to $2.8\times 10^{-16}\text{--}3.1\times 10^{-15}$ for $d = 2, 3, 4, 5, 6$. We also note a structural connection to~\cite{ahmed2026choir}: the 2-extendibility threshold of the Holstein--Primakoff $1\to r$ Gaussian channel induced by $\mathcal{E}^{\otimes M}$ at $(\ket{\phi_0},\ket{\phi_1})$ agrees numerically (to $\sim 4\times 10^{-15}$ and via Clarabel/SCS SDPs) with $\SA(\mathcal{E}; \ket{\phi_0},\ket{\phi_1}) = 1$.
+
+\paragraph{AI Use Disclosure.}\label{sec:ai}
+AI systems (Antigravity / Google DeepMind) contributed to literature search, symbolic derivation, numerical and GPU optimization, Lean~4 formalization, and drafting of this manuscript. All core theorems, rational identities, Sylvester equations, and all-$d \ge 2$ positivity claims are independently verified by the Lean~4 kernel (\texttt{v4.33.1}) with no \texttt{sorry} or \texttt{native\_decide}. The author assumes responsibility for reviewing the paper and releasing the accompanying verification artifacts.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

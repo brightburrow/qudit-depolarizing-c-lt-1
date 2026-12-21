@@ -1,0 +1,88 @@
+# Qudit Depolarizing Quantum Capacity: Breaking the $c = 1$ Barrier
+
+Lean 4–verified three-use witness proving that for the $d$-dimensional depolarizing channel
+$\mathcal{D}_q^{(d)}(\sigma) = (1 - q)\sigma + \frac{q}{d}I_d$ and noise parameter
+$q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$ ($c = 0.99115 < 1$), the fixed integer-coordinate pair
+
+$$|\phi_0\rangle = \frac{7|D_1^3\rangle + 2|D_3^3\rangle}{\sqrt{53}}, \qquad
+  |\phi_1\rangle = \frac{|D_0^3\rangle - |D_2^3\rangle}{\sqrt{2}}$$
+
+strictly violates Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1`, Eq. (1)–(2)) for **every integer $d \ge 2$**, giving (conditional on Goel's criterion):
+
+- $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ for **all** $d \ge 2$ ($>3.026\times$ tighter than Erno Pirinen's Dec 2026 unconditional bound $c = 3$, and breaking the bosonic-limit ceiling $c = 1$).
+- End-to-end Lean-verified **qutrit ($d = 3$)** certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415111$), beating $q_1(3) = 1/3$ and Pirinen's unconditional $0.31500$.
+- 60-digit optimized 3-qudit table $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.99113135$.
+
+> **Dependency note:** Positive quantum capacity ($Q(\mathcal{D}_q^{(d)}) > 0$) relies on Dave Goel's unrefereed Dec 13, 2026 preprint [`hexagon:2612.01781v1`](https://hexagonmath.org/2612.01781v1). Everything downstream of Goel's criterion—from constructing $\rho_0, M$ out of $\mathcal{D}_q^{(d)}$ through checking every Sylvester equation and proving strict positivity for all $d \ge 2$—is kernel-verified in standalone pure Lean 4 (`v4.33.1`) with **zero Mathlib**, **zero `sorry`**, and **zero `native_decide`**.
+
+## Quick Verification
+
+Requires Lean 4 `v4.33.1` (e.g., via `elan`):
+
+```bash
+./verify.sh
+```
+
+Or run each standalone file directly:
+
+```bash
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolFull.lean
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolQutrit.lean
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolCore.lean
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolAllD.lean
+```
+
+## Repository Layout
+
+```
+.
+├── paper/
+│   ├── main.tex               # Preprint source (5–7 pages)
+│   ├── refs.bib               # Verified BibTeX citations
+│   └── main.pdf               # Compiled PDF (tectonic)
+├── lean/
+│   ├── QuditDepolFull.lean    # End-to-end all-d >= 2 proof (raw D_q^(d) -> Sylvester -> P/Q > 0)
+│   ├── QuditDepolQutrit.lean  # End-to-end d = 3 qutrit certificate (q = 3341717/10000000)
+│   ├── QuditDepolCore.lean    # 1-use formula, S_0 ≡ 1 identity, c* < 0.99115, AM-HM core of Goel's PPT bound
+│   └── QuditDepolAllD.lean    # Standalone P(u+2), Q(u+2) positivity proof
+├── scripts/
+│   ├── gen_full_lean.py       # Generates exact ZZ[d][√3] Sylvester certificates
+│   ├── fast_all_d_poly.py     # Exact ZZ[d] Cramer's rule builder for P(d)/Q(d)
+│   ├── opt_and_plot.py        # 60-digit mpmath optimizer for q_3(d)
+│   ├── hunt_SA.py             # Exact CPU evaluator & L-BFGS optimizer
+│   └── sym_depol.py           # Exact Schur–Weyl Sym^k depolarizing channel
+├── data/
+│   ├── poly_c992.py           # Exact integer polynomial coefficients at c = 124/125
+│   ├── poly_c9915.py          # Exact integer polynomial coefficients at c = 1983/2000
+│   └── qutrit_k3_record.npz   # Saved qutrit k=3 L-BFGS state
+├── figures/
+│   └── qudit_depol_bounds.png # Main two-panel threshold figure
+├── verify.sh                  # Runs Lean 4 verification + #print axioms audit
+└── SHA256SUMS.txt             # Integrity checksums
+```
+
+## Main Lean 4 Audit Summary
+
+| File | Key Theorems | Axioms |
+|---|---|---|
+| `QuditDepolFull.lean` | `end_to_end_SA_gt_one_all_d` | `[propext, Quot.sound]` |
+| `QuditDepolFull.lean` | `build_rho0..2_eq`, `sylvester0..2_ok`, `M3_is_zero`, `total_SA_eq_PQ` | `[propext]` |
+| `QuditDepolQutrit.lean` | `qutrit_params_valid`, `qutrit_beats_q1` | none |
+| `QuditDepolQutrit.lean` | `build_rho0..2_eq`, `sylvester0..2_ok`, `M3_is_zero` | `[propext]` |
+| `QuditDepolCore.lean` | `one_use_*`, `S0_universal_identity`, `ppt_obstruction` | `[propext, Quot.sound]` |
+| `QuditDepolCore.lean` | `witness_2_7_cstar_lt_99115`, `S1_99115_pos` | none |
+| `QuditDepolAllD.lean` | `all_d_witness_c99115` | `[propext, Quot.sound]` |
+
+## Building the Paper
+
+```bash
+cd paper && tectonic main.tex
+```
+
+## AI Use Disclosure
+
+AI systems (Antigravity / Google DeepMind) assisted in literature review, symbolic/numerical computation, Lean 4 formalization, and writing. Every claim downstream of Goel's criterion is kernel-verified in Lean 4 (`v4.33.1`).
+
+## License
+
+Dual-licensed (see [`LICENSE`](LICENSE)): **MIT** for code, Lean 4 proofs, scripts, and data (`lean/`, `scripts/`, `data/`, `verify.sh`), and **CC BY 4.0** for the manuscript, documentation, and figures (`paper/`, `figures/`, `README.md`).
