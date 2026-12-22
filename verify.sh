@@ -8,7 +8,7 @@ echo "=== Lean 4 version ==="
 ${LEAN_CMD} --version
 
 echo "=== Checking standalone proofs ==="
-for f in lean/QuditDepolCore.lean lean/QuditDepolAllD.lean lean/QuditDepolQutrit.lean lean/QuditDepolFull.lean lean/QuditDepolBeatQ1Small.lean lean/QuditDepolBeatQ1Tail.lean; do
+for f in lean/QuditDepolCore.lean lean/QuditDepolAllD.lean lean/QuditDepolQutrit.lean lean/QuditDepolFull.lean lean/QuditDepolBeatQ1Small.lean lean/QuditDepolBeatQ1Tail.lean lean/QuditDepolK4.lean; do
   echo "  -> $f"
   ${LEAN_CMD} "$f"
 done
@@ -55,6 +55,11 @@ checks = [
         "QuditDepolBeatQ1Tail.M3_is_zero",
         "QuditDepolBeatQ1Tail.total_SA_eq_PQ_eval",
         "QuditDepolBeatQ1Tail.beats_q1_for_ge_16",
+    ]),
+    ("lean/QuditDepolK4.lean", [
+        f"QuditDepolK4.D{dd}.{nm}"
+        for dd in (5, 6, 7, 8)
+        for nm in ("params_valid", "orth_ok", "eq1_violation", *(f"mask{m}_ok" for m in range(15)))
     ]),
 ]
 for fname, thms in checks:

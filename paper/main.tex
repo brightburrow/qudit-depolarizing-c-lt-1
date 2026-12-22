@@ -14,7 +14,7 @@
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
   urlcolor=blue!60!black,
-  pdftitle={Breaking the c=1 Barrier for Qudit Depolarizing Quantum Capacity via a Lean-Verified Three-Use Witness},
+  pdftitle={Breaking the c=1 Barrier for Qudit Depolarizing Quantum Capacity via Lean-Verified Three- and Four-Use Witnesses},
   pdfauthor={BrightBurrow Labs}
 }
 
@@ -32,7 +32,7 @@
 \newcommand{\ketbra}[2]{|#1\rangle\langle #2|}
 \newcommand{\SA}{S_A}
 
-\title{\textbf{Breaking the $c = 1$ Barrier for Qudit Depolarizing Quantum Capacity via a Lean-Verified Three-Use Witness}}
+\title{\textbf{Breaking the $c = 1$ Barrier for Qudit Depolarizing Quantum Capacity via Lean-Verified Three- and Four-Use Witnesses}}
 \author{BrightBurrow Labs\\
 \url{https://brightburrowlabs.com} \quad\textperiodcentered\quad \texttt{support@brightburrow.org}}
 \date{December 21, 2026}
@@ -49,7 +49,7 @@ Building on Dave Goel's universal quadratic criterion for positive unassisted qu
   \ket{\phi_1} = \frac{\ket{D_0^3} - \ket{D_2^3}}{\sqrt{2}}
   \quad\text{in }\operatorname{span}\{\ket{0},\ket{1}\}^{\otimes 3} \subset (\mathbb{C}^d)^{\otimes 3}.
 \]
-We exhibit an exact polynomial-rational matrix $X(d)$ over $\mathbb{Z}[d][\sqrt{3}]$ solving the Sylvester equation $\rho_0 X + X \rho_0 = 2M$ on all leakage sectors $\ell \in \{0,1,2,3\}$ at $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$, yielding a direct violation of Goel's Eq.~(1) and proving $\SA(\mathcal{D}_{q(d)}^{(d)\otimes 3}; \ket{\phi_0},\ket{\phi_1}) - 1 = P(d)/Q(d) > 0$ ($\deg P = 21$, $\deg Q = 22$) for \emph{every} integer $d \ge 2$. Moreover, we prove that the three-use threshold strictly beats the exact one-use threshold $q_1(d) \equiv q_{\mathrm{AD}}^{\mathrm{method}}(d)$ for \emph{every} integer $d \ge 2$---clearing a razor-thin pinch point at $d = 7$ where $q_3(7) - q_1(7) \approx 6.98\times 10^{-8}$---using 14 exact rational certificates for $2 \le d \le 15$ together with a $[2/2]$ Pad\'e rational upper bound $q_{22}(d) > q_1(d)$ at fixed $(t,s) = (2/7,-1)$ for all $d \ge 16$. Every step---from constructing $\rho_0$ and $M$ out of the single-qudit depolarizing map to verifying all Sylvester equations, trace sums, and all-$d$ strict positivity---is kernel-verified across six standalone pure Lean~4 (\texttt{v4.33.1}) files with zero external dependencies, zero \texttt{sorry}, and zero \texttt{native\_decide}. Conditional on Goel's criterion, this gives $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ ($>3.026\times$ tighter than $c = 3$) and $q_{\mathrm{th}}(d) > q_1(d)$ for all $d \ge 2$. We also give an exact rational qutrit certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415$, Lean-verified end-to-end), a 60-digit optimized three-use table for $2 \le d \le 1000$ converging to $c_3(\infty) \approx 0.9911314$, an exact universal identity $S_0(t,s) \equiv 1$ in the $d\to\infty$ limit channel, and negative-Hessian evidence that the two-level parity-split W-state is locally optimal against leakage into higher levels.
+We exhibit an exact polynomial-rational matrix $X(d)$ over $\mathbb{Z}[d][\sqrt{3}]$ solving the Sylvester equation $\rho_0 X + X \rho_0 = 2M$ on all leakage sectors $\ell \in \{0,1,2,3\}$ at $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$, yielding a direct violation of Goel's Eq.~(1) and proving $\SA(\mathcal{D}_{q(d)}^{(d)\otimes 3}; \ket{\phi_0},\ket{\phi_1}) - 1 = P(d)/Q(d) > 0$ ($\deg P = 21$, $\deg Q = 22$) for \emph{every} integer $d \ge 2$. Moreover, we prove that the three-use threshold strictly beats the exact one-use threshold $q_1(d) \equiv q_{\mathrm{AD}}^{\mathrm{method}}(d)$ for \emph{every} integer $d \ge 2$---clearing a razor-thin pinch point at $d = 7$ where $q_3(7) - q_1(7) \approx 6.98\times 10^{-8}$---using 14 exact rational certificates for $2 \le d \le 15$ together with a $[2/2]$ Pad\'e rational upper bound $q_{22}(d) > q_1(d)$ at fixed $(t,s) = (2/7,-1)$ for all $d \ge 16$. Furthermore, answering Goel's Open Question~9.1 affirmatively for qudits, we break strictly past the three-use wall across the crossover window $d \in \{5,6,7,8\}$ via two new non-symmetric four-use phases: a real singlet-dressed mixed-parity state for $d = 5, 6, 7$ (widening the gap over $q_1(7)$ by $98.1\times$ relative to symmetric $k=3$ and $9.6\times$ relative to unconstrained $k=3$) and a genuinely complex Gaussian-integer ($\mathbb{Z}[i]$) $\mathrm{GHZ}_4$-anchored state at $d = 8$ where real-only states in the same subspace fail ($\SA - 1 = -1.47\times 10^{-5} < 0$), certified directly against Eq.~(1) in \texttt{QuditDepolK4.lean}. Every step---from constructing $\rho_0$ and $M$ out of the single-qudit depolarizing map to verifying all Sylvester equations, direct Eq.~(1) traces, and all-$d$ strict positivity---is kernel-verified across seven standalone pure Lean~4 (\texttt{v4.33.1}) files with zero external dependencies, zero \texttt{sorry}, and zero \texttt{native\_decide}. Conditional on Goel's criterion, this gives $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ ($>3.026\times$ tighter than $c = 3$), $q_{\mathrm{th}}(d) > q_1(d)$ for all $d \ge 2$, and $q_{\mathrm{th}}(d) \ge q_4^+(d) > q_3(d)$ for $d \in \{5,6,7,8\}$. We also give an exact rational qutrit certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415$, Lean-verified end-to-end), a 60-digit optimized three-use table for $2 \le d \le 1000$ converging to $c_3(\infty) \approx 0.9911314$, an exact universal identity $S_0(t,s) \equiv 1$ in the $d\to\infty$ limit channel, and exact \texttt{float64} envelope-gradient searches and stability checks up to $k = 7$.
 \end{abstract}
 
 \noindent\textbf{Status and Dependency Disclosure.}
@@ -92,9 +92,10 @@ Table~\ref{tab:comparison} summarizes our results alongside prior bounds. Condit
 \begin{enumerate}
   \item \textbf{All-$d \ge 2$ barrier breaking (Theorem~\ref{thm:all-d}):} A single integer-coordinate 3-qudit witness certifies $\SA > 1$ at $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$ ($c = 0.99115 < 1$) for \emph{every} integer $d \ge 2$, proved end-to-end inside pure Lean~4 (\texttt{QuditDepolFull.lean}).
   \item \textbf{Strict separation $q_3(d) > q_1(d)$ for all $d \ge 2$ (Theorem~\ref{thm:beat-q1}):} The 3-use parity-split W-state family strictly surpasses the exact 1-use threshold $q_1(d)$ in \emph{every} integer dimension $d \ge 2$ (clearing the $d = 7$ pinch point, gap $\approx 6.98\times 10^{-8}$), proved end-to-end in pure Lean~4 (\texttt{QuditDepolBeatQ1Small.lean} and \texttt{QuditDepolBeatQ1Tail.lean}).
+  \item \textbf{Breaking the 3-use wall at $k = 4$ for $d \in \{5,6,7,8\}$ (Theorem~\ref{thm:k4-break}):} Two new non-symmetric 4-qudit phases---a real singlet-dressed mixed-parity state for $d = 5, 6, 7$ and a genuinely complex $\mathbb{Z}[i]$ $\mathrm{GHZ}_4$-anchored state for $d = 8$---strictly surpass all 3-use witnesses ($q_4(d) > q_3(d)$), answering Goel's Open Question~9.1 affirmatively for qudits and certified directly against Eq.~\eqref{eq:goel1} in pure Lean~4 (\texttt{QuditDepolK4.lean}).
   \item \textbf{Exact 1-use baseline and universal $S_0 \equiv 1$ identity (Propositions~\ref{prop:1use}--\ref{prop:dinf}):} Exact formula for $q_1(d)$ (hitting $c = 1$), exact $d \to \infty$ qubit-plus-erasure limit channel $\mathcal{E}_{c,\epsilon}$, and exact identity $S_0(t,s) \equiv 1$ for all finite $(t,s)\in\mathbb{R}^2$ in the 3-qudit parity-split W-state family, with exact rational threshold $c^* = \frac{24302692180399}{24519780413688} \approx 0.9911464 < 1$.
   \item \textbf{Finite-$d$ records and qutrit Lean certificate (Section~\ref{sec:finite-d}):} End-to-end Lean~4 qutrit certificate at $q = 3341717/10000000 = 0.3341717$ (\texttt{QuditDepolQutrit.lean}), exact rational certificates for $d=4,5$, and 60-digit optimized thresholds $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.9911314$.
-  \item \textbf{Stability and broader searches (Section~\ref{sec:searches}):} Tests of higher block lengths ($k = 4\text{--}7$ on an NVIDIA L4 GPU) and genuinely non-qubit-embedded qudit encodings ($m=3$ symmetric, $Z_3$ charge-split, $\mathrm{GHZ}_d$, isotropic $\ket{\Phi^+}$, antisymmetric $\ket{A_3}$, and forced rank-3 marginals), plus negative-Hessian stability against level-$\ket{2}$ leakage.
+  \item \textbf{Exact \texttt{float64} higher-$k$ sweeps, non-qubit codes, and stability (Section~\ref{sec:searches}):} Singularity-free envelope-theorem gradient searches across qubits ($k = 4\text{--}7$, exact up to $128\times 128$), genuine $d$-level codes ($\mathrm{AME}(4,3)$, $[[4,2,2]]_3$, $[[5,1,3]]_3$, $\mathrm{AME}(4,4)$), full $\mathbb{C}^{81}/\mathbb{C}^{243}$ qutrit tensors, $k = 5, 6$ at $d \ge 5$ and $d \to \infty$, plus higher-level stability checks.
   \item \textbf{Discrete core of Goel's PPT obstruction:} For completeness, \texttt{QuditDepolCore.lean} includes a pure-Lean formalization of the discrete AM--HM finite-sum step behind Goel's two-line PPT obstruction~\cite[Section~5]{goel2026quadratic}.
 \end{enumerate}
 
@@ -118,34 +119,31 @@ Pirinen (all-$d$ $I_c$, Dec 11, 2026)~\cite{pirinen2026qudit} & $3.00000$ & $1.2
 \end{tabular}
 \end{table}
 
-\section{Direct Sylvester Violation Criterion and One-Use Baseline}
+\section{Variational and Sylvester Violation Criteria and One-Use Baseline}
 
-We first record an elementary lemma turning any exact rational solution of the Sylvester equation into a \emph{direct} violation of Goel's operator inequality~\eqref{eq:goel1}, bypassing spectral decomposition entirely in our Lean~4 verification.
+We first record an elementary lemma turning either an arbitrary variational witness matrix $W$ or an exact rational solution of the Sylvester equation into a \emph{direct} violation of Goel's operator inequality~\eqref{eq:goel1}, bypassing spectral decomposition entirely in our Lean~4 verification.
 
-\begin{lemma}[Direct Sylvester Violation of Eq.~\eqref{eq:goel1}]\label{lem:sylvester}
-Let $\mathcal{T}$ be a finite-dimensional CPTP map with unital adjoint $\Phi = \mathcal{T}^*$, let $\ket{\phi_0}, \ket{\phi_1}$ be orthonormal pure states, and write $\rho_0 = \mathcal{T}(\ketbra{\phi_0}{\phi_0})$ and $M = \mathcal{T}(\ketbra{\phi_0}{\phi_1})$. Suppose $X$ is any matrix solving $\rho_0 X + X \rho_0 = 2M$, and set $S := \Tr(M^\dagger X)$. If $S$ is real and $S > 1$, then $Z = X$ strictly violates~\eqref{eq:goel1}:
-\[
-  \bra{\phi_0}\!\bigl(2\Phi(X)\Phi(X)^\dagger - \Phi(XX^\dagger + X^\dagger X)\bigr)\!\ket{\phi_0}
-  \ge 2S(S - 1) > 0.
-\]
-Moreover, when $\rho_0 \succ 0$, $X = \Omega_{\rho_0}^{-1}(M)$ is unique and $S = \SA(\mathcal{T}; \ket{\phi_0}, \ket{\phi_1})$.
+\begin{lemma}[Direct Variational and Sylvester Violations of Eq.~\eqref{eq:goel1}]\label{lem:sylvester}
+Let $\mathcal{T}$ be a finite-dimensional CPTP map with unital adjoint $\Phi = \mathcal{T}^*$, let $\ket{\phi_0}, \ket{\phi_1}$ be orthonormal pure states, and write $\rho_0 = \mathcal{T}(\ketbra{\phi_0}{\phi_0})$ and $M = \mathcal{T}(\ketbra{\phi_0}{\phi_1})$.
+\begin{enumerate}
+  \item[(a)] \textbf{(Variational witness)} For \emph{any} output matrix $W$ with $H_W := \Tr\bigl(\rho_0(WW^\dagger + W^\dagger W)\bigr) > 0$,
+  \begin{equation}\label{eq:var-eq1}
+    \bra{\phi_0}\!\bigl(2\Phi(W)\Phi(W)^\dagger - \Phi(WW^\dagger + W^\dagger W)\bigr)\!\ket{\phi_0}
+    \ge 2\bigl|\Tr(M^\dagger W)\bigr|^2 - H_W,
+  \end{equation}
+  and $\SA(\mathcal{T}; \ket{\phi_0},\ket{\phi_1}) \ge 2|\Tr(M^\dagger W)|^2 / H_W$. In particular, whenever $2|\Tr(M^\dagger W)|^2 > H_W$, $Z = W$ directly violates~\eqref{eq:goel1} and certifies $\SA > 1$ without solving any linear system or eigendecomposition.
+  \item[(b)] \textbf{(Sylvester solution)} If $X$ solves $\rho_0 X + X \rho_0 = 2M$ and $S := \Tr(M^\dagger X)$ is real with $S > 1$, then $H_X = 2S$, so $Z = X$ satisfies $\bra{\phi_0}(2\Phi(X)\Phi(X)^\dagger - \Phi(XX^\dagger + X^\dagger X))\ket{\phi_0} \ge 2S(S - 1) > 0$. Moreover, when $\rho_0 \succ 0$, $X = \Omega_{\rho_0}^{-1}(M)$ is unique and $S = \SA(\mathcal{T}; \ket{\phi_0}, \ket{\phi_1})$.
+\end{enumerate}
 \end{lemma}
 \begin{proof}
-By cyclicity of trace,
+For any $W$, cyclicity of trace gives $\bra{\phi_0}\Phi(WW^\dagger + W^\dagger W)\ket{\phi_0} = \Tr(\rho_0(WW^\dagger + W^\dagger W)) = H_W$. On the left-hand side, $\ketbra{\phi_1}{\phi_1} \le I$ and Hermiticity preservation of $\mathcal{T}$ give
 \[
-  \bra{\phi_0}\Phi(XX^\dagger + X^\dagger X)\ket{\phi_0}
-  = \Tr\!\bigl(\rho_0(XX^\dagger + X^\dagger X)\bigr)
-  = \Tr\!\bigl(X^\dagger(\rho_0 X + X \rho_0)\bigr)
-  = 2\Tr(X^\dagger M) = 2\overline{S} = 2S.
+  \bra{\phi_0}2\Phi(W)\Phi(W)^\dagger\ket{\phi_0}
+  \ge 2\bigl|\bra{\phi_0}\Phi(W)\ket{\phi_1}\bigr|^2
+  = 2\bigl|\Tr(\mathcal{T}(\ketbra{\phi_1}{\phi_0})W)\bigr|^2
+  = 2\bigl|\Tr(M^\dagger W)\bigr|^2,
 \]
-For the left-hand side, $\ketbra{\phi_1}{\phi_1} \le I$ and Hermiticity preservation of $\mathcal{T}$ give
-\[
-  \bra{\phi_0}2\Phi(X)\Phi(X)^\dagger\ket{\phi_0}
-  \ge 2\bigl|\bra{\phi_0}\Phi(X)\ket{\phi_1}\bigr|^2
-  = 2\bigl|\Tr(\mathcal{T}(\ketbra{\phi_1}{\phi_0})X)\bigr|^2
-  = 2\bigl|\Tr(M^\dagger X)\bigr|^2 = 2S^2.
-\]
-Subtracting yields $2S^2 - 2S = 2S(S-1) > 0$. In an eigenbasis of $\rho_0 = \sum_u p_u \ketbra{u}{u}$, $\rho_0 X + X \rho_0 = 2M$ reads $(p_u + p_v)X_{uv} = 2M_{uv}$, which has a unique solution when $\rho_0 \succ 0$ and gives $\Tr(M^\dagger X) = \sum_{u,v} \frac{2|M_{uv}|^2}{p_u+p_v} = \SA$.
+yielding~\eqref{eq:var-eq1}. For the lower bound on $\SA$, define the positive semidefinite sesquilinear form $\langle A, B \rangle_{\rho_0} := \frac{1}{2}\Tr(\rho_0(A^\dagger B + B A^\dagger)) = \frac{1}{2}\Tr(A^\dagger(\rho_0 B + B\rho_0))$. In an eigenbasis $\rho_0 = \sum_u p_u \ketbra{u}{u}$, taking $X_{uv} = 2M_{uv}/(p_u + p_v)$ on $p_u + p_v > 0$ gives $\langle X, W \rangle_{\rho_0} = \Tr(M^\dagger W)$, $\langle X, X \rangle_{\rho_0} = \SA$, and $\langle W, W \rangle_{\rho_0} = \frac{1}{2}H_W$; Cauchy--Schwarz $|\langle X, W \rangle_{\rho_0}|^2 \le \langle X, X \rangle_{\rho_0}\langle W, W \rangle_{\rho_0}$ then gives $2|\Tr(M^\dagger W)|^2 / H_W \le \SA$. Part~(b) follows because $\rho_0 X + X\rho_0 = 2M$ implies $H_X = \Tr(X^\dagger(\rho_0 X + X\rho_0)) = 2\Tr(X^\dagger M) = 2\overline{S} = 2S$, with uniqueness when $\rho_0 \succ 0$.
 \end{proof}
 
 \begin{proposition}[Exact One-Use Qudit Threshold]\label{prop:1use}
@@ -349,22 +347,76 @@ $d$ & $q^+(d)$ & $(t, s)$ & $\SA - 1$ & & $d$ & $q^+(d)$ & $(t, s)$ & $\SA - 1$ 
 \end{tabular}
 \end{table}
 
-\section{Higher-$k$, Non-Qubit-Embedded Searches, and Stability}\label{sec:searches}
+\subsection{Breaking the Three-Use Wall: Non-Symmetric Four-Use Phases for $d \in \{5,6,7,8\}$}\label{sec:k4}
 
-We searched extensively (locally and on an NVIDIA~L4 GPU) to determine whether larger block lengths or genuinely $d$-level encodings improve upon $c_3(\infty) \approx 0.991131$ or Goel's qubit threshold $p_3$:
+In Section~9.1 of~\cite{goel2026quadratic}, Goel asked whether any block length $k \ge 4$ strictly surpasses the three-use threshold. For qudits, the pinch point near $d = 7$ reveals a sharp physical mechanism: around $d \in \{5, 6, 7, 8\}$, the small-$d$ ($\ell=0$) and leakage-dominated ($\ell \ge 1$) contributions of the symmetric 3-use W-state destructively interfere. (Even unconstrained complex optimization over $\mathbb{C}^8$ at $k = 3$ leaves $q_3(d)$ unchanged at $d = 5, 6, 8$ and nudges $d = 7$ only from $q_3^{\mathrm{sym}}(7) \approx 0.40340364$ to $q_3^{\mathrm{full}}(7) \approx 0.40340429$.)
 
+At $k = 4$, two genuinely non-symmetric four-qudit phases in $\operatorname{span}\{\ket{0},\ket{1}\}^{\otimes 4} \subset (\mathbb{C}^d)^{\otimes 4}$ bypass this interference by coupling to the two-dimensional Young-diagram $(2,2)$ spin-$0$ representation:
 \begin{itemize}
-  \item \textbf{Qubit ($d=2$) at $p_{\mathrm{ref}} = 0.22139222157712458$:} Symmetric $\operatorname{Sym}^k(\mathbb{C}^2)$ sweeps ($k = 3\text{--}14$) fell from $1.000000$ ($k=3$) to $0.994355$ ($k=10$); full $\mathbb{C}^{32}$ ($k=5$, 57 L-BFGS starts with exact \texttt{eigsh}) converged to the embedded $\ket{\mathrm{rot}_c}\otimes\ket{\psi_2}$ manifold ($1.000000000000$, zero hits $> 1 + 10^{-9}$). GPU runs hit $0.999651$ ($k=5$), $0.998593$ ($k=6$), and $0.971241$ ($k=7$). \emph{Caveat:} the GPU block-power iteration used $n_{\mathrm{pow}}=30, n_{\mathrm{sub}}=4$, under-converging $k=3$ by $4.2\times 10^{-4}$, so narrower ridges at $k=6,7$ are not strictly excluded.
-  \item \textbf{Limit channel $\mathcal{E}_{c,\epsilon}^{\otimes k}$ ($d \to \infty$):} Unconstrained complex $\mathbb{C}^8$ ($k=3$, $B=128$) converged to $c = 0.991130$ at $\epsilon = 10^{-6}$, matching $c_3(\infty) \approx 0.9911314$. Higher blocks did not beat $k=3$: $k=4$ full real gave $1.00156$ (even-parity ansatz: $0.99809 < 1$); $k=5$ $\operatorname{Sym}^5$/full real gave $1.01821$/$1.00160$; $k=6$ $\operatorname{Sym}^6$ gave $1.02811$; odd--even $\operatorname{Sym}^k$ sweeps gave $c_5 = 1.02824$, $c_7 = 0.99999$ ($\ket{D_7},\ket{D_6}$), and $c_9 = 1.03438$. Stabilizer codes $[[5,1,3]]$ and $[[7,1,3]]$ gave $S_0 = 1, c = 1.5$.
-  \item \textbf{Non-qubit-embedded qudit tests:} For $k=2$, isotropic $\ket{\Phi^+}$ versus phase-twisted states gave $\SA(q_1(d)) \to 0.5$, and two-level Bell states tied $q_1(d)$. For $k=3$, $\mathrm{GHZ}_d$ phase pairs gave $0.973$ ($d=3$), $0.946$ ($d=4$); totally antisymmetric $\ket{A_3}$ vs $\ket{S_{012}}$ gave $0.797$ ($d=3$), $0.820$ ($d=4$); cyclic $\ket{012}+\ket{120}+\ket{201}$ vs $\ket{021}+\ket{210}+\ket{102}$ gave $c \approx 1.417$. Generalized $m=3$ symmetric and $\mathbb{Z}_3$ charge-split optimizations at $d \to \infty$ collapsed spontaneously back to rotated two-level parity-split W-states; forced rank-3 single-site marginals ($\lambda_{\min}(\rho_1) \ge 0.05$) at $d=3$ peaked at $0.999657 < 1$.
-  \item \textbf{Negative-Hessian stability into level $\ket{2}$:} At both $d = 3$ and $d \to \infty$, every single computational-basis perturbation containing $\ket{2}$ strictly decreased $\SA$ (at $d=3$: $\max|\nabla| \le 5.6\times 10^{-12}$, $\max H = -0.1382$ for $\ket{\phi_0}$ and $-0.1530$ for $\ket{\phi_1}$; at $d\to\infty$: $\max \Delta S = -2.38\times 10^{-6}$ and $-1.25\times 10^{-4}$ for amplitude $0.05$).
+  \item \textbf{Phase~I (real singlet-dressed mixed-parity state, $d = 5, 6, 7$):}
+  \begin{equation}\label{eq:k4-phase1}
+    \ket{u} \propto \ket{D_1^4} + a\,\ket{\Psi^-}_{03}\!\otimes\!\ket{\Psi^-}_{12} + b\,\ket{D_3^4},
+    \qquad
+    \ket{v} \propto \ket{D_0^4} + \sqrt{6}\,c_2\ket{D_2^4} + s_4\ket{D_4^4},
+  \end{equation}
+  where $\ket{\Psi^-} = (\ket{01}-\ket{10})/\sqrt{2}$ and $\ket{D_w^4} = \binom{4}{w}^{-1/2}\sum_{|x|=w}\ket{x}$. Since $2\ket{D_1^4} = \sum_{|x|=1}\ket{x}$, $2\ket{\Psi^-}_{03}\!\otimes\!\ket{\Psi^-}_{12} = \ket{0011}+\ket{1100}-\ket{0101}-\ket{1010}$, and $2\ket{D_3^4} = \sum_{|x|=3}\ket{x}$, every rational $(a, b, c_2, s_4) \in \mathbb{Q}^4$ clears denominators to exact \emph{integer} coordinates on $\{0,1\}^4$ with zero square roots, and $\langle u|v\rangle = 0$ identically.
+  \item \textbf{Phase~II (genuinely complex $\mathbb{Z}[i]$ $\mathrm{GHZ}_4$-anchored state, $d = 8$, also active at $d = 7$):}
+  \begin{equation}\label{eq:k4-phase2}
+    \ket{v} = \ket{\mathrm{GHZ}_4^+} = \frac{\ket{0000}+\ket{1111}}{\sqrt{2}},
+    \qquad
+    \ket{u} \propto \ket{\mathrm{GHZ}_4^-} + r_1(A'+B'+C') + i r_2(2C'-A'-B'),
+  \end{equation}
+  where $\ket{\mathrm{GHZ}_4^-} = (\ket{0000}-\ket{1111})/\sqrt{2}$, $A' = (\ket{1100}-\ket{0011})/\sqrt{2}$, $B' = (\ket{0101}-\ket{1010})/\sqrt{2}$, and $C' = (\ket{1001}-\ket{0110})/\sqrt{2}$. Here $\ket{u}$ and $\ket{v}$ lie in the $-1$ and $+1$ eigenspaces of $X^{\otimes 4}$ (so $\langle u|v\rangle = 0$ identically), both have exact maximally mixed single-site marginals $\rho_1 = I_2/2$, and rational $(r_1, r_2)\in\mathbb{Q}^2$ clear denominators over the Gaussian integers $\mathbb{Z}[i]$ with zero square roots. Crucially, the imaginary component $r_2 \neq 0$ is \emph{necessary} at $d = 8$: setting $r_2 = 0$ drops $\SA - 1$ to $-1.470\times 10^{-5} < 0$ at $q = 103079/250000$, and optimizing over all real $r_1$ at $q_3(8)$ peaks at $\SA = 0.99999895 < 1$.
 \end{itemize}
 
-\noindent\textbf{Open problems.} Two natural targets remain open: (i) determining whether any higher-$k$ or genuinely $d$-level encoding can push $c(\infty)$ significantly below $0.991131$ toward the no-cloning floor $0.5$, and (ii) completing peer review / formal verification of Goel's universal quadratic criterion~\cite{goel2026quadratic} itself so that Theorems~\ref{thm:all-d} and~\ref{thm:beat-q1} become unconditional.
+\begin{theorem}[Four-Use Witnesses Beating All Three-Use Thresholds for $d \in \{5,6,7,8\}$]\label{thm:k4-break}
+For each $d \in \{5,6,7,8\}$, the explicit rational noise level $q_4^+(d)$ and exact integer / $\mathbb{Z}[i]$ state pair $(\ket{u},\ket{v})$ of Table~\ref{tab:k4} satisfy $q_3^{\mathrm{full}}(d) < q_4^+(d) < \frac{1}{2}$ and admit an explicit block-diagonal witness $W = \bigoplus_{L\subsetneq\{0,1,2,3\}} \bigoplus_{y\in\{2,\dots,d-1\}^{|L|}} W_L$ (entries in $\mathbb{Z}$ for $d=5,6,7$ and $\mathbb{Z}[i]$ for $d=8$) satisfying
+\begin{equation}\label{eq:k4-cert}
+  2|G|^2 > S_{\mathrm{den}}^4\,\|v\|^2\,H,
+\end{equation}
+where $S_{\mathrm{den}} = d\,q_Q$ ($q_4^+(d) = q_P/q_Q$), $b_V = q_P$, $G = \sum_{L\subsetneq\{0..3\}} (d-2)^{|L|} b_V^{|L|} \Tr(\tilde{M}_L^\dagger W_L)$, and $H = \sum_{L\subsetneq\{0..3\}} (d-2)^{|L|} b_V^{|L|} \Tr(R_L(W_L W_L^\dagger + W_L^\dagger W_L)) > 0$. Consequently, $Z = W$ directly violates Eq.~\eqref{eq:goel1} with $\SA(\mathcal{D}_{q_4^+(d)}^{(d)\otimes 4}; \ket{\phi_0},\ket{\phi_1}) > 1$, and conditional on Theorem~\ref{thm:goel},
+\[
+  q_{\mathrm{th}}(d) \ge q_4^+(d) > q_3(d) \qquad \text{for all } d \in \{5, 6, 7, 8\}.
+\]
+\end{theorem}
+\begin{proof}
+Write $\ket{\phi_0} = \ket{u}/\|u\|$ and $\ket{\phi_1} = \ket{v}/\|v\|$. On each of the $(d-2)^{|L|}$ identical blocks $(L,y)$ with $L \subsetneq \{0,1,2,3\}$, the rescaled single-qudit surviving map $\tilde{\mathcal{A}}_1(\sigma) = g_V\sigma + b_V\Tr(\sigma)I_2$ ($g_V = d(q_Q - q_P)$) gives $(\rho_0)_{L,y} = \frac{b_V^{|L|}}{S_{\mathrm{den}}^4 \|u\|^2} R_L$ and $M_{L,y} = \frac{b_V^{|L|}}{S_{\mathrm{den}}^4 \|u\|\|v\|} \tilde{M}_L$, while $L = \{0,1,2,3\}$ has $M_{L,y} = 0$ since $\langle u|v\rangle = 0$. Hence $\Tr(M^\dagger W) = G/(S_{\mathrm{den}}^4\|u\|\|v\|)$ and $\Tr(\rho_0(WW^\dagger + W^\dagger W)) = H/(S_{\mathrm{den}}^4\|u\|^2)$, so the factor $\|u\|^2$ cancels identically and $2|\Tr(M^\dagger W)|^2 > \Tr(\rho_0(WW^\dagger + W^\dagger W))$ is equivalent to~\eqref{eq:k4-cert}. Lemma~\ref{lem:sylvester}(a) then yields a direct Eq.~\eqref{eq:goel1} violation at $Z = W$. Every parameter check, orthogonality $\langle u|v\rangle = 0$, all 15 per-mask evaluations $(G_L, H_L)$ built directly from $\mathcal{D}_{q_4^+}^{(d)\otimes 4}$, and~\eqref{eq:k4-cert} are kernel-verified in \texttt{QuditDepolK4.lean} (72 theorems).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Four-use witnesses beating all three-use thresholds for $d \in \{5,6,7,8\}$ (\texttt{QuditDepolK4.lean}). Amplification is $(q_4^{\mathrm{opt}}-q_1)/(q_3^{\mathrm{sym}}-q_1)$; at $d = 7$, Phase~I also widens the margin over $q_1(7)$ by $9.64\times$ over unconstrained $k = 3$ ($q_3^{\mathrm{full}}(7) \approx 0.40340429$; $q_3^{\mathrm{full}} = q_3^{\mathrm{sym}}$ at $d = 5, 6, 8$), while Phase~II reaches $q_4^{\mathrm{II}}(7) \approx 0.40340867$.}
+\label{tab:k4}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+$d$ & Phase & $q_3^{\mathrm{sym}}(d)$ & Lean $q_4^+(d)$ & Exact rational witness parameters & $q_4^{\mathrm{opt}}(d)$ & $p_4^{\mathrm{opt}}(d)$ & Amp. \\
+\midrule
+5 & I ($\mathbb{Z}$) & $0.37838162$ & $23649/62500 = 0.378384$ & $a=\frac{11}{24},\,b=\frac{7}{39},\,c_2=-\frac{29}{30},\,s_4=-\frac{16}{41}$ & $0.37838421$ & $0.36324884$ & $1.03\times$ \\
+6 & I ($\mathbb{Z}$) & $0.39238956$ & $196201/500000 = 0.392402$ & $a=\frac{19}{41},\,b=\frac{7}{36},\,c_2=-\frac{33}{38},\,s_4=-\frac{13}{34}$ & $0.39240282$ & $0.38150274$ & $1.90\times$ \\
+7 & I ($\mathbb{Z}$) & $0.40340364$ & $40341/100000 = 0.403410$ & $a=\frac{7}{15},\,b=\frac{9}{44},\,c_2=-\frac{38}{47},\,s_4=-\frac{3}{8}$ & $0.40341042$ & $0.39517756$ & $\mathbf{98.1\times}$ \\
+8 & II ($\mathbb{Z}[i]$) & $0.41231014$ & $103079/250000 = 0.412316$ & $r_1=\frac{24}{41},\,r_2=\frac{1}{13}$ & $0.41231604$ & $0.40587360$ & $2.09\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Higher-$k$, Non-Qubit-Embedded Searches, and Stability}\label{sec:searches}
+
+To map the boundaries of the four-use window and test whether larger block lengths or genuinely $d$-level encodings improve upon Goel's qubit threshold $p_3$, our qutrit threshold $q_3(3)$, or the asymptotic constant $c_3(\infty) \approx 0.9911314$, we implemented an exact \texttt{float64} envelope-theorem gradient optimizer (\texttt{exact\_k\_hunt.py}, \texttt{m1\_deep\_break\_k3.py}). Because $\SA = \max_X [2\operatorname{Re}\Tr(M^\dagger X) - \frac{1}{2}\Tr(\rho_0(XX^\dagger + X^\dagger X))]$, the envelope theorem gives exact singularity-free analytical gradients $g_{\hat{u}} = 2\Phi(X)\ket{\hat{v}} - \Phi(XX^\dagger + X^\dagger X)\ket{\hat{u}}$, $g_{\hat{v}} = 2\Phi(X^\dagger)\ket{\hat{u}}$, eliminating both block-power-iteration approximation error and degenerate-eigenvalue \texttt{eigh} backward NaNs (finite-difference self-test $\max|\nabla - \nabla_{\mathrm{FD}}| \le 1.04\times 10^{-9}$; cross-engine match $1.22\times 10^{-15}$; finite gradients on degenerate $[[5,1,3]]_2$). Across $>1{,}900$ exact \texttt{float64} L-BFGS-B runs (supplementing earlier NVIDIA~L4 GPU sweeps):
+
+\begin{itemize}
+  \item \textbf{Qubit ($d=2$) at Goel's $p_3 = 0.221392221577125$:} Exact \texttt{float64} multi-start sweeps over general complex, real, parity-split, $\mathrm{GHZ}_k$-anchored, and singlet-dressed initializations at $k = 4$ (512 starts), $k = 5$ (256), $k = 6$ (64), and exact $128\times 128$ $k = 7$ (16) all plateaued at $\SA = 1.000000000000$ (embedded 3-qubit manifold; zero hits $> 1 + 10^{-7}$). Symmetric $\operatorname{Sym}^k(\mathbb{C}^2)$ sweeps ($k=3\text{--}14$) fell monotonically from $1.000000$ ($k=3$) to $0.994355$ ($k=10$).
+  \item \textbf{Genuine $d$-level codes and full qutrit tensors ($d = 3, 4$):} Structured higher-level quantum codes scored well below $1$ at $q_3(d)$: $\mathrm{AME}(4,3)$ ($0.9359$; $0.9388$ at $q_1(3)$), $[[4,2,2]]_3$ ($0.8037$), $[[5,1,3]]_3$ ($0.8529$; $0.8565$ at $q_1(3)$), and $\mathrm{AME}(4,4)$ ($0.9192$). Exact full-space qutrit L-BFGS-B over $\mathbb{C}^{81}$ ($k=4$, 128 starts: random, $\mathbb{Z}_3$-charge-split, $\mathrm{GHZ}_3$-anchored) plateaued at $1.000000000000$, and full $\mathbb{C}^{243}$ ($k=5$, 12 starts) peaked at $0.9978$. At $k = 2, 3$, isotropic $\ket{\Phi^+}$, $\mathrm{GHZ}_d$, antisymmetric $\ket{A_3}$, cyclic three-level states ($c \approx 1.417$), and forced rank-3 marginals ($\lambda_{\min}(\rho_1) \ge 0.05$, peak $0.999657 < 1$) all fell below the two-level parity-split W-state, and unconstrained $m = 3$ / $\mathbb{Z}_3$ optimizations collapsed spontaneously to rotated two-level subspaces.
+  \item \textbf{Boundaries beyond $k = 4$ and $d \ge 9$:} Inside the breakthrough window $d \in \{5,6,7,8\}$ at $q_4^{\mathrm{opt}}(d)$, exact 2-level sweeps at $k = 5$ (96 starts each) and $k = 6$ (24 starts each at $d = 6,7,8$) did not beat $k = 4$. Outside the window, $d = 9, 10$ ($k = 4$: 192 starts each; $k = 5$: 96 starts each) and $d = 10^5$ ($k = 4$: 256, $k = 5$: 96, $k = 6$: 24) did not beat $k = 3$ (nor did odd--even $\operatorname{Sym}^k$ sweeps up to $k = 9$ or $[[5,1,3]]$/$[[7,1,3]]$ stabilizer codes, which gave $S_0 = 1, c = 1.5$).
+  \item \textbf{Stability against higher-level leakage ($\ket{2},\dots,\ket{d-1}$):} Every computational-basis perturbation into higher qudit levels strictly decreased $\SA$: at $d = 3, k = 3$ ($\max|\nabla| \le 5.6\times 10^{-12}$, $\max H = -0.1382$ for $\ket{\phi_0}$ and $-0.1530$ for $\ket{\phi_1}$), at $d \to \infty, k = 3$ ($\max\Delta S = -2.38\times 10^{-6}$ and $-1.25\times 10^{-4}$ at amplitude $0.05$), and at the new $d = 5, k = 4$ Phase~I witness ($\max|\nabla| = 8.40\times 10^{-17}$; 40 amplitude-$0.05$ perturbations into levels $\ket{2},\ket{3},\ket{4}$ gave $\max\Delta\SA(\ket{u}) = -1.96\times 10^{-4}$ and $\max\Delta\SA(\ket{v}) = -2.72\times 10^{-4}$).
+\end{itemize}
+
+\noindent\textbf{Open problems.} While Theorem~\ref{thm:k4-break} resolves Goel's Open Question~9.1 affirmatively for qudits $d \in \{5,6,7,8\}$, three natural targets remain open: (i) determining whether any higher-$k$ or genuinely $d$-level encoding breaks past $k = 3$ for qubits ($d = 2$), qutrits ($d = 3$), or the asymptotic limit $d \to \infty$ (pushing $c(\infty)$ below $0.991131$ toward the no-cloning floor $0.5$), (ii) characterizing whether additional higher-$k$ windows appear above $k = 4$, and (iii) completing peer review / formal verification of Goel's universal quadratic criterion~\cite{goel2026quadratic} itself so that Theorems~\ref{thm:all-d}, \ref{thm:beat-q1}, and~\ref{thm:k4-break} become unconditional.
 
 \section{Lean 4 Verification and Reproducibility}
 
-All six standalone Lean~4 files compile cleanly under \texttt{leanprover/lean4:v4.33.1} with zero external libraries (no Mathlib), zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{set\_option} overrides:
+All seven standalone Lean~4 files compile cleanly under \texttt{leanprover/lean4:v4.33.1} with zero external libraries (no Mathlib), zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{set\_option} overrides:
 
 \begin{center}
 \scriptsize
@@ -379,6 +431,8 @@ File & Main Verified Theorems & Axioms (\texttt{\#print axioms}) \\
 \texttt{QuditDepolBeatQ1Small.lean} & \texttt{D2..D15.\{build\_ok, sylv\_ok, trace\_ok\}} (42 thms) & \texttt{[propext]} \\
 \texttt{QuditDepolBeatQ1Tail.lean} & \texttt{beats\_q1\_for\_ge\_16}, \texttt{q22\_in\_interval\_and\_gt\_q1} (Thm.~\ref{thm:beat-q1}) & \texttt{[propext, Quot.sound]} \\
 \texttt{QuditDepolBeatQ1Tail.lean} & \texttt{build\_rho/M0..2\_eq}, \texttt{sylvester0..2\_ok}, \texttt{trace0..2\_eq}, \texttt{M3\_is\_zero} & \texttt{[propext]} \\
+\texttt{QuditDepolK4.lean} & \texttt{D5..D8.\{params\_valid, orth\_ok, eq1\_violation\}} (12 thms; Thm.~\ref{thm:k4-break}) & none \\
+\texttt{QuditDepolK4.lean} & \texttt{D5..D8.mask0\_ok..mask14\_ok} (60 thms) & \texttt{[propext]} \\
 \texttt{QuditDepolQutrit.lean} & \texttt{qutrit\_params\_valid}, \texttt{qutrit\_beats\_q1} ($d=3$) & none \\
 \texttt{QuditDepolQutrit.lean} & \texttt{build\_rho0..2\_eq}, \texttt{sylvester0..2\_ok}, \texttt{M3\_is\_zero} & \texttt{[propext]} \\
 \texttt{QuditDepolCore.lean} & \texttt{one\_use\_*}, \texttt{S0\_universal\_identity}, \texttt{ppt\_obstruction} & \texttt{[propext, Quot.sound]} \\
@@ -388,7 +442,7 @@ File & Main Verified Theorems & Axioms (\texttt{\#print axioms}) \\
 \end{tabular}
 \end{center}
 
-\noindent\textbf{Independent cross-checks.} The exact polynomial $P(d)/Q(d)$ matches full brute-force $d^3\times d^3$ matrix evaluation (\texttt{hunt\_SA.py}) to $2.8\times 10^{-16}\text{--}3.1\times 10^{-15}$ for $d = 2, 3, 4, 5, 6$; likewise, the certificates of Table~\ref{tab:beat-q1} match brute-force $d^3\times d^3$ evaluation to $\le 1.11\times 10^{-15}$ for $d = 2,\dots,7$ (in particular $2.22\times 10^{-16}$ at the $d = 7$ pinch point, $\SA - 1 = +6.269\times 10^{-8}$). We also note a structural connection to~\cite{ahmed2026choir}: the 2-extendibility threshold of the Holstein--Primakoff $1\to r$ Gaussian channel induced by $\mathcal{E}^{\otimes M}$ at $(\ket{\phi_0},\ket{\phi_1})$ agrees numerically (to $\sim 4\times 10^{-15}$ and via Clarabel/SCS SDPs) with $\SA(\mathcal{E}; \ket{\phi_0},\ket{\phi_1}) = 1$.
+\noindent\textbf{Independent cross-checks.} The exact polynomial $P(d)/Q(d)$ matches full brute-force $d^3\times d^3$ matrix evaluation (\texttt{hunt\_SA.py}) to $2.8\times 10^{-16}\text{--}3.1\times 10^{-15}$ for $d = 2, 3, 4, 5, 6$; likewise, the certificates of Table~\ref{tab:beat-q1} match brute-force $d^3\times d^3$ evaluation to $\le 1.11\times 10^{-15}$ for $d = 2,\dots,7$ ($2.22\times 10^{-16}$ at the $d = 7$ pinch point, $\SA - 1 = +6.269\times 10^{-8}$). For Theorem~\ref{thm:k4-break}, direct full-space $d^4\times d^4$ Eq.~\eqref{eq:goel1} trace evaluation of the four Lean witnesses ($625\times 625$, $1296\times 1296$, $2401\times 2401$, and $4096\times 4096$) matches Lean's exact variational margins ($+3.698\times 10^{-7}$, $+1.782\times 10^{-6}$, $+8.363\times 10^{-7}$, $+7.952\times 10^{-8}$) to $8.19\times 10^{-15}\text{--}3.63\times 10^{-14}$, and full $2401\times 2401$ spectral evaluation of the Phase~II witness at $d=7$ agrees with the sector decomposition to $2.22\times 10^{-16}$. We also note a structural connection to~\cite{ahmed2026choir}: the 2-extendibility threshold of the Holstein--Primakoff $1\to r$ Gaussian channel induced by $\mathcal{E}^{\otimes M}$ at $(\ket{\phi_0},\ket{\phi_1})$ agrees numerically (to $\sim 4\times 10^{-15}$ and via Clarabel/SCS SDPs) with $\SA(\mathcal{E}; \ket{\phi_0},\ket{\phi_1}) = 1$.
 
 \paragraph{AI Use Disclosure.}\label{sec:ai}
 Autonomous AI systems contributed to literature search, symbolic derivation, numerical and GPU optimization, Lean~4 formalization, and drafting of this manuscript. All core theorems, rational identities, Sylvester equations, and all-$d \ge 2$ positivity claims downstream of Goel's criterion are independently verified by the Lean~4 kernel (\texttt{v4.33.1}) with no \texttt{sorry}, \texttt{native\_decide}, or \texttt{set\_option} overrides. BrightBurrow Labs assumes responsibility for reviewing the paper and releasing the accompanying verification artifacts.

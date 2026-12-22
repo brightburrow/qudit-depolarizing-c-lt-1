@@ -138,7 +138,7 @@ if __name__ == "__main__":
         _, nm, zb, p1b = hits[0]
         qc = find_q_crit(zb, 2, 5, q_ref, 0.33)
         print(f"  >>> NEW QUBIT RECORD!! {nm}: p_crit = {0.75*qc:.15f} (vs Goel q_3 = {p_ref:.15f}) <<<", flush=True)
-        np.savez("/Users/marc/.gemini/antigravity/scratch/quantum-discovery/qubit_k5_record.npz",
+        np.savez("qubit_k5_record.npz",
                  phi0=zb, phi1=p1b, q_crit=qc, p_crit=0.75*qc)
 
     # ===== 2. QUTRIT d=3, k=3 (FULL C^27!) =====
@@ -162,5 +162,5 @@ if __name__ == "__main__":
             print(f"  {name:16s}: S_A = {val:.10f}", flush=True)
     qc3 = find_q_crit(best3[1], 3, 3, 0.33, 0.37)
     print(f"  BEST QUTRIT k=3: q_crit = {qc3:.15f} (p = {8/9*qc3:.15f}, vs q1=1/3, c={3*(0.5-qc3):.6f})", flush=True)
-    np.savez("/Users/marc/.gemini/antigravity/scratch/quantum-discovery/qutrit_k3_record.npz",
+    np.savez("qutrit_k3_record.npz",
              phi0=best3[1], phi1=best3[2], q_crit=qc3)
