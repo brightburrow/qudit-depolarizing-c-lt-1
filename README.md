@@ -7,14 +7,17 @@ $q(d) = \frac{1}{2} - \frac{19823}{20000\,d}$ ($c = 0.99115 < 1$), the fixed int
 $$|\phi_0\rangle = \frac{7|D_1^3\rangle + 2|D_3^3\rangle}{\sqrt{53}}, \qquad
   |\phi_1\rangle = \frac{|D_0^3\rangle - |D_2^3\rangle}{\sqrt{2}}$$
 
-strictly violates Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1`, Eq. (1)–(2)) for **every integer $d \ge 2$**, giving (conditional on Goel's criterion):
+strictly violates Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1` / [`doi:10.5281/zenodo.25451464`](https://doi.org/10.5281/zenodo.25451464), Eqs. (1)–(2)) for **every integer $d \ge 2$**, giving (conditional on Goel's criterion):
 
 - $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ for **all** $d \ge 2$ ($>3.026\times$ tighter than Erno Pirinen's Dec 2026 unconditional bound $c = 3$, and breaking the bosonic-limit ceiling $c = 1$).
-- **Strict 3-use vs. 1-use separation for ALL integers $d \ge 2$:** $q_3(d) > q_1(d)$ for every $d \ge 2$, proved end-to-end in Lean 4 via 14 exact rational certificates for $d \in \{2,\dots,15\}$ (including the razor-thin pinch point at $d = 7$, where $q_3(7) - q_1(7) \approx +6.98\times 10^{-8}$) plus the `[2/2]` Padé rational upper bound $q_{22}(d) = \frac{5d^3 + 32d^2 - 12d + 32}{10d^3 + 84d^2 + 64d} > q_1(d)$ with fixed $(t,s)=(2/7,-1)$ for all $d \ge 16$.
+- **Strict 3-use vs. 1-use separation for ALL integers $d \ge 2$:** $q_3(d) > q_1(d) \equiv q_{\mathrm{AD}}^{\mathrm{method}}(d)$ (Pirinen's exact single-use bosonic-limit antidegradability ceiling, Theorem 4(2) Eq. (14)) for every $d \ge 2$, proved end-to-end in Lean 4 via 14 exact rational certificates for $d \in \{2,\dots,15\}$ (including the razor-thin pinch point at $d = 7$, where $q_3(7) - q_1(7) \approx +6.98\times 10^{-8}$) plus the `[2/2]` Padé rational upper bound $q_{22}(d) = \frac{5d^3 + 32d^2 - 12d + 32}{10d^3 + 84d^2 + 64d} > q_1(d)$ with fixed $(t,s)=(2/7,-1)$ for all $d \ge 16$.
 - End-to-end Lean-verified **qutrit ($d = 3$)** certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415111$), beating $q_1(3) = 1/3$ and Pirinen's unconditional $0.31500$.
 - 60-digit optimized 3-qudit table $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.99113135$.
 
-> **Dependency note:** Positive quantum capacity ($Q(\mathcal{D}_q^{(d)}) > 0$) relies on Dave Goel's unrefereed Dec 13, 2026 preprint [`hexagon:2612.01781v1`](https://hexagonmath.org/2612.01781v1). Everything downstream of Goel's criterion—from constructing $\rho_0, M$ out of $\mathcal{D}_q^{(d)}$ through checking every Sylvester equation and proving strict positivity for all $d \ge 2$—is kernel-verified in standalone pure Lean 4 (`v4.33.1`) with **zero Mathlib**, **zero `sorry`**, and **zero `native_decide`**.
+> **Dependency note:** Positive quantum capacity ($Q(\mathcal{D}_q^{(d)}) > 0$) relies on Dave Goel's unrefereed Dec 2026 preprint [`hexagon:2612.01781v1`](https://hexagonmath.org/2612.01781v1) / [`doi:10.5281/zenodo.25451464`](https://doi.org/10.5281/zenodo.25451464). Everything downstream of Goel's criterion—from constructing $\rho_0, M$ out of $\mathcal{D}_q^{(d)}$ through checking every Sylvester equation and proving strict positivity for all $d \ge 2$—is kernel-verified across six standalone pure Lean 4 (`v4.33.1`) files with **zero Mathlib**, **zero `sorry`**, **zero `native_decide`**, and **zero `set_option` overrides**.
+>
+> **Archival DOI (Zenodo, latest version):** https://doi.org/10.5281/zenodo.25509514  
+> **Contact:** BrightBurrow Labs (https://brightburrowlabs.com, `support@brightburrow.org`)
 
 ## Quick Verification
 
@@ -91,7 +94,7 @@ cd paper && tectonic main.tex
 
 ## AI Use Disclosure
 
-AI systems (Antigravity / Google DeepMind) assisted in literature review, symbolic/numerical computation, Lean 4 formalization, and writing. Every claim downstream of Goel's criterion is kernel-verified in Lean 4 (`v4.33.1`).
+Autonomous AI systems assisted in literature review, symbolic/numerical computation, Lean 4 formalization, and writing. Every claim downstream of Goel's criterion is kernel-verified in Lean 4 (`v4.33.1`). BrightBurrow Labs (https://brightburrowlabs.com) oversees and assumes responsibility for this release.
 
 ## License
 
