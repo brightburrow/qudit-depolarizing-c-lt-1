@@ -10,6 +10,7 @@ $$|\phi_0\rangle = \frac{7|D_1^3\rangle + 2|D_3^3\rangle}{\sqrt{53}}, \qquad
 strictly violates Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1`, Eq. (1)–(2)) for **every integer $d \ge 2$**, giving (conditional on Goel's criterion):
 
 - $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{0.99115}{d}$ for **all** $d \ge 2$ ($>3.026\times$ tighter than Erno Pirinen's Dec 2026 unconditional bound $c = 3$, and breaking the bosonic-limit ceiling $c = 1$).
+- **Strict 3-use vs. 1-use separation for ALL integers $d \ge 2$:** $q_3(d) > q_1(d)$ for every $d \ge 2$, proved end-to-end in Lean 4 via 14 exact rational certificates for $d \in \{2,\dots,15\}$ (including the razor-thin pinch point at $d = 7$, where $q_3(7) - q_1(7) \approx +6.98\times 10^{-8}$) plus the `[2/2]` Padé rational upper bound $q_{22}(d) = \frac{5d^3 + 32d^2 - 12d + 32}{10d^3 + 84d^2 + 64d} > q_1(d)$ with fixed $(t,s)=(2/7,-1)$ for all $d \ge 16$.
 - End-to-end Lean-verified **qutrit ($d = 3$)** certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415111$), beating $q_1(3) = 1/3$ and Pirinen's unconditional $0.31500$.
 - 60-digit optimized 3-qudit table $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.99113135$.
 
@@ -27,6 +28,8 @@ Or run each standalone file directly:
 
 ```bash
 elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolFull.lean
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolBeatQ1Small.lean
+elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolBeatQ1Tail.lean
 elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolQutrit.lean
 elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolCore.lean
 elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolAllD.lean
@@ -37,16 +40,19 @@ elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolAllD.lean
 ```
 .
 ├── paper/
-│   ├── main.tex               # Preprint source (5–7 pages)
+│   ├── main.tex               # Preprint source (9 pages)
 │   ├── refs.bib               # Verified BibTeX citations
 │   └── main.pdf               # Compiled PDF (tectonic)
 ├── lean/
-│   ├── QuditDepolFull.lean    # End-to-end all-d >= 2 proof (raw D_q^(d) -> Sylvester -> P/Q > 0)
-│   ├── QuditDepolQutrit.lean  # End-to-end d = 3 qutrit certificate (q = 3341717/10000000)
-│   ├── QuditDepolCore.lean    # 1-use formula, S_0 ≡ 1 identity, c* < 0.99115, AM-HM core of Goel's PPT bound
-│   └── QuditDepolAllD.lean    # Standalone P(u+2), Q(u+2) positivity proof
+│   ├── QuditDepolFull.lean        # End-to-end all-d >= 2 proof at c = 0.99115 (raw D_q^(d) -> Sylvester -> P/Q > 0)
+│   ├── QuditDepolBeatQ1Small.lean # End-to-end d = 2..15 certificates proving q_3(d) > q^+(d) > q_1(d) (incl. d = 7)
+│   ├── QuditDepolBeatQ1Tail.lean  # End-to-end all-d >= 16 proof via [2/2] Padé bound q_22(d) > q_1(d)
+│   ├── QuditDepolQutrit.lean      # End-to-end d = 3 qutrit certificate (q = 3341717/10000000)
+│   ├── QuditDepolCore.lean        # 1-use formula, S_0 ≡ 1 identity, c* < 0.99115, AM-HM core of Goel's PPT bound
+│   └── QuditDepolAllD.lean        # Standalone P(u+2), Q(u+2) positivity proof
 ├── scripts/
-│   ├── gen_full_lean.py       # Generates exact ZZ[d][√3] Sylvester certificates
+│   ├── gen_full_lean.py           # Generates exact ZZ[d][√3] Sylvester certificates (c = 0.99115)
+│   ├── gen_beat_q1_lean.py        # Generates QuditDepolBeatQ1Small.lean & QuditDepolBeatQ1Tail.lean
 │   ├── fast_all_d_poly.py     # Exact ZZ[d] Cramer's rule builder for P(d)/Q(d)
 │   ├── opt_and_plot.py        # 60-digit mpmath optimizer for q_3(d)
 │   ├── hunt_SA.py             # Exact CPU evaluator & L-BFGS optimizer
@@ -67,6 +73,10 @@ elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolAllD.lean
 |---|---|---|
 | `QuditDepolFull.lean` | `end_to_end_SA_gt_one_all_d` | `[propext, Quot.sound]` |
 | `QuditDepolFull.lean` | `build_rho0..2_eq`, `sylvester0..2_ok`, `M3_is_zero`, `total_SA_eq_PQ` | `[propext]` |
+| `QuditDepolBeatQ1Small.lean` | `D2..D15.{q_gt_q1, params_valid, SA_gt_one}` (42 thms) | none |
+| `QuditDepolBeatQ1Small.lean` | `D2..D15.{build_ok, sylv_ok, trace_ok}` (42 thms) | `[propext]` |
+| `QuditDepolBeatQ1Tail.lean` | `q22_in_interval_and_gt_q1`, `total_SA_eq_PQ_eval`, `beats_q1_for_ge_16` | `[propext, Quot.sound]` |
+| `QuditDepolBeatQ1Tail.lean` | `depol_params_valid`, `build_rho/M0..2_eq`, `sylvester0..2_ok`, `trace0..2_eq`, `M3_is_zero` | `[propext]` |
 | `QuditDepolQutrit.lean` | `qutrit_params_valid`, `qutrit_beats_q1` | none |
 | `QuditDepolQutrit.lean` | `build_rho0..2_eq`, `sylvester0..2_ok`, `M3_is_zero` | `[propext]` |
 | `QuditDepolCore.lean` | `one_use_*`, `S0_universal_identity`, `ppt_obstruction` | `[propext, Quot.sound]` |

@@ -8,7 +8,7 @@ echo "=== Lean 4 version ==="
 ${LEAN_CMD} --version
 
 echo "=== Checking standalone proofs ==="
-for f in lean/QuditDepolCore.lean lean/QuditDepolAllD.lean lean/QuditDepolQutrit.lean lean/QuditDepolFull.lean; do
+for f in lean/QuditDepolCore.lean lean/QuditDepolAllD.lean lean/QuditDepolQutrit.lean lean/QuditDepolFull.lean lean/QuditDepolBeatQ1Small.lean lean/QuditDepolBeatQ1Tail.lean; do
   echo "  -> $f"
   ${LEAN_CMD} "$f"
 done
@@ -39,6 +39,23 @@ checks = [
         "QuditDepolAllD.P_c99115_shift_eq", "QuditDepolAllD.Q_c99115_shift_eq",
         "QuditDepolAllD.all_d_witness_c99115",
     ]),
+    ("lean/QuditDepolBeatQ1Small.lean", [
+        f"QuditDepolBeatQ1Small.D{dd}.{nm}"
+        for dd in range(2, 16)
+        for nm in ("q_gt_q1", "params_valid", "build_ok", "sylv_ok", "trace_ok", "SA_gt_one")
+    ]),
+    ("lean/QuditDepolBeatQ1Tail.lean", [
+        "QuditDepolBeatQ1Tail.q22_in_interval_and_gt_q1",
+        "QuditDepolBeatQ1Tail.depol_params_valid",
+        "QuditDepolBeatQ1Tail.build_rho0_eq", "QuditDepolBeatQ1Tail.build_M0_eq",
+        "QuditDepolBeatQ1Tail.build_rho1_eq", "QuditDepolBeatQ1Tail.build_M1_eq",
+        "QuditDepolBeatQ1Tail.build_rho2_eq", "QuditDepolBeatQ1Tail.build_M2_eq",
+        "QuditDepolBeatQ1Tail.sylvester0_ok", "QuditDepolBeatQ1Tail.sylvester1_ok", "QuditDepolBeatQ1Tail.sylvester2_ok",
+        "QuditDepolBeatQ1Tail.trace0_eq", "QuditDepolBeatQ1Tail.trace1_eq", "QuditDepolBeatQ1Tail.trace2_eq",
+        "QuditDepolBeatQ1Tail.M3_is_zero",
+        "QuditDepolBeatQ1Tail.total_SA_eq_PQ_eval",
+        "QuditDepolBeatQ1Tail.beats_q1_for_ge_16",
+    ]),
 ]
 for fname, thms in checks:
     code = open(fname).read() + "\n" + "\n".join(f"#print axioms {t}" for t in thms) + "\n"
@@ -48,7 +65,7 @@ for fname, thms in checks:
     os.unlink(path)
     assert r.returncode == 0, f"Failed {fname}: {r.stdout}\n{r.stderr}"
     for line in r.stdout.strip().splitlines():
-        assert "sorryAx" not in line and "ofReduceBool" not in line, f"Bad axiom: {line}"
+        assert "sorryAx" not in line and "ofReduceBool" not in line and "ofTrustCompiler" not in line, f"Bad axiom: {line}"
     print(f"OK {fname}")
     print(r.stdout.strip())
 EOF
