@@ -1,7 +1,7 @@
 # Qudit Depolarizing Quantum Capacity: Breaking the $c = 1$ Barrier and the Three-Use Wall
 
 Lean 4–verified three- and four-use witnesses for the $d$-dimensional depolarizing channel
-$\mathcal{D}_q^{(d)}(\sigma) = (1 - q)\sigma + \frac{q}{d}I_d$, conditional on Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1` / [`doi:10.5281/zenodo.25451464`](https://doi.org/10.5281/zenodo.25451464), Eqs. (1)–(2)):
+$\mathcal{D}_q^{(d)}(\sigma) = (1 - q)\sigma + \frac{q}{d}I_d$, conditional on Dave Goel's universal quadratic criterion (`hexagon:2612.01781v1` / v4 [`doi:10.5281/zenodo.25550554`](https://doi.org/10.5281/zenodo.25550554) / v3 [`doi:10.5281/zenodo.25451464`](https://doi.org/10.5281/zenodo.25451464), Concept [`doi:10.5281/zenodo.25162752`](https://doi.org/10.5281/zenodo.25162752), Eqs. (1)–(2)):
 
 - **All-$d \ge 2$ barrier breaking below $c = 1$ (`QuditDepolFull.lean`):** The single fixed integer-coordinate 3-qudit witness
   $$|\phi_0\rangle = \frac{7|D_1^3\rangle + 2|D_3^3\rangle}{\sqrt{53}}, \qquad |\phi_1\rangle = \frac{|D_0^3\rangle - |D_2^3\rangle}{\sqrt{2}}$$
@@ -12,10 +12,10 @@ $\mathcal{D}_q^{(d)}(\sigma) = (1 - q)\sigma + \frac{q}{d}I_d$, conditional on D
   - **Phase II (genuinely complex $\mathbb{Z}[i]$ $\mathrm{GHZ}_4$-anchored state, $d = 8$):** Lean-certified at $q = 103079/250000 = 0.412316$ ($2.09\times$ wider margin over $q_1(8)$), where real-only states in the same subspace fail ($S_A - 1 = -1.470\times 10^{-5} < 0$).
 - **Qutrit ($d = 3$) Lean certificate (`QuditDepolQutrit.lean`) & 60-digit table:** End-to-end Lean-verified certificate at $q = 3341717/10000000 = 0.3341717$ ($p \approx 0.2970415111$), beating $q_1(3) = 1/3$ and Pirinen's unconditional $0.31500$, plus a 60-digit optimized 3-qudit table $q_3(d)$ for $2 \le d \le 1000$ approaching $c_3(\infty) \approx 0.99113135$.
 
-> **Dependency note:** Positive quantum capacity ($Q(\mathcal{D}_q^{(d)}) > 0$) relies on Dave Goel's unrefereed Dec 2026 preprint [`hexagon:2612.01781v1`](https://hexagonmath.org/abs/2612.01781v1) / [`doi:10.5281/zenodo.25451464`](https://doi.org/10.5281/zenodo.25451464). Everything downstream of Goel's criterion—from constructing $\rho_0, M$ out of $\mathcal{D}_q^{(d)}$ through checking every Sylvester equation, direct Eq. (1) trace, and strict positivity proof—is kernel-verified across seven standalone pure Lean 4 (`v4.33.1`) files with **zero Mathlib**, **zero `sorry`**, **zero `native_decide`**, and **zero `set_option` overrides**.
+> **Dependency note:** Positive quantum capacity ($Q(\mathcal{D}_q^{(d)}) > 0$) relies on Dave Goel's unrefereed Dec 2026 preprint [`hexagon:2612.01781v1`](https://hexagonmath.org/abs/2612.01781v1) / v4 [`doi:10.5281/zenodo.25550554`](https://doi.org/10.5281/zenodo.25550554) (v3 [`25451464`](https://doi.org/10.5281/zenodo.25451464), Concept [`25162752`](https://doi.org/10.5281/zenodo.25162752)). Everything downstream of Goel's criterion—from constructing $\rho_0, M$ out of $\mathcal{D}_q^{(d)}$ through checking every Sylvester equation, direct Eq. (1) trace, and strict positivity proof—is kernel-verified across seven standalone pure Lean 4 (`v4.33.1`) files with **zero Mathlib**, **zero `sorry`**, **zero `native_decide`**, and **zero `set_option` overrides**.
 >
 > **Archival DOI (Zenodo, v1.2.1):** https://doi.org/10.5281/zenodo.25541256 (Concept DOI: https://doi.org/10.5281/zenodo.25509514)  
-> **Contact:** BrightBurrow Labs (https://brightburrowlabs.com, `support@brightburrow.org`)
+> **Contact:** BrightBurrow Labs (https://brightburrowlabs.com, `research@brightburrowlabs.com`)
 
 ## Quick Verification
 
@@ -42,7 +42,7 @@ elan run leanprover/lean4:v4.33.1 lean lean/QuditDepolAllD.lean
 ```
 .
 ├── paper/
-│   ├── main.tex               # Preprint source (11 pages)
+│   ├── main.tex               # Preprint source (12 pages)
 │   ├── refs.bib               # Verified BibTeX citations
 │   └── main.pdf               # Compiled PDF (tectonic)
 ├── lean/

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Breaking the c = 1 Barrier for Qudit Depolarizing Quantum Capacity via Lean-Verified Three- and Four-Use Witnesses"
+authors:
+  - name: "BrightBurrow Labs"
+    website: "https://brightburrowlabs.com"
+    email: "research@brightburrowlabs.com"
+version: "1.2.1"
+date-released: "2026-12-22"
+doi: "10.5281/zenodo.25541256"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25509514"
+    description: "Concept DOI representing all versions on Zenodo"
+license: "MIT"
+url: "https://brightburrowlabs.com"
+repository-code: "https://github.com/brightburrow/qudit-depolarizing-c-lt-1"
+keywords:
+  - quantum channel capacity
+  - depolarizing channel
+  - qudit channels
+  - superadditivity
+  - Lean 4 formal verification

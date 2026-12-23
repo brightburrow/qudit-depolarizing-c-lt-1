@@ -34,8 +34,8 @@
 
 \title{\textbf{Breaking the $c = 1$ Barrier for Qudit Depolarizing Quantum Capacity via Lean-Verified Three- and Four-Use Witnesses}}
 \author{BrightBurrow Labs\\
-\url{https://brightburrowlabs.com} \quad\textperiodcentered\quad \texttt{support@brightburrow.org}}
-\date{December 21, 2026}
+\url{https://brightburrowlabs.com} \quad\textperiodcentered\quad \texttt{research@brightburrowlabs.com}}
+\date{December 22, 2026}
 
 \begin{document}
 \maketitle
@@ -43,7 +43,7 @@
 \begin{abstract}
 For the $d$-dimensional qudit depolarizing channel $\Dd(\sigma) = (1-q)\sigma + \frac{q}{d}I_d$, optimal $1 \to 2$ cloning forces vanishing unassisted quantum capacity $Q(\Dd)=0$ for $q \ge \frac{d}{2(d+1)} = \frac{1}{2} - \frac{1}{2(d+1)}$. On the achievability side, restricting $M$ channel uses to a two-level symmetric subspace converges to a thermal attenuator $\Phi_{d,q} = \mathcal{E}_{1-q,\,1/(d(1-q))}$ whose antidegradability ceiling is $q_{\mathrm{AD}}^{\mathrm{method}}(d) = \frac{3d+2-\sqrt{d^2+12d+4}}{4d} = \frac{1}{2} - \frac{1}{d} + \frac{4}{d^2} + O(d^{-3})$ (asymptotic gap constant $c = 1$; Pirinen, Dec.~11, 2026, who proved unconditionally via coherent information that $q_{\mathrm{th}}(d) > \frac{1}{2} - \frac{3}{d}$ for all $d \ge 2$, asymptotic $\limsup_{d\to\infty} d(\frac{1}{2}-q_{\mathrm{th}}(d)) \le 1.29241$, and qutrit $q_{\mathrm{th}}(3) > 0.31500$).
 
-Building on Dave Goel's universal quadratic criterion for positive unassisted quantum capacity (Hexagon \texttt{2612.01781v1}, Dec.~13, 2026; Zenodo \texttt{10.5281/zenodo.25451464}, Dec.~20, 2026) and lifting his three-qubit parity-split W-state family to arbitrary dimension $d \ge 2$, we break the $c = 1$ ceiling uniformly in \emph{every} dimension $d \ge 2$ using the single explicit integer-coordinate pair:
+Building on Dave Goel's universal quadratic criterion for positive unassisted quantum capacity (Hexagon \texttt{2612.01781v1}, Dec.~13, 2026; Zenodo v4 \texttt{10.5281/zenodo.25550554}, Dec.~23, 2026; v3 \texttt{25451464}, Concept \texttt{25162752}) and lifting his three-qubit parity-split W-state family to arbitrary dimension $d \ge 2$, we break the $c = 1$ ceiling uniformly in \emph{every} dimension $d \ge 2$ using the single explicit integer-coordinate pair:
 \[
   \ket{\phi_0} = \frac{7\ket{D_1^3} + 2\ket{D_3^3}}{\sqrt{53}}, \qquad
   \ket{\phi_1} = \frac{\ket{D_0^3} - \ket{D_2^3}}{\sqrt{2}}
